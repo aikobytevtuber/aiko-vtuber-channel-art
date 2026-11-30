@@ -129,6 +129,12 @@ class ToggleTests(unittest.TestCase):
         self.assertIn("max(backoff, 3.0)", source)
         self.assertIn("30.0)", source)
 
+    def test_bot_filter_precedes_command_interception(self):
+        source = (ROOT / "twitch_bridge.py").read_text(encoding="utf-8")
+        bot_filter = source.index("if nick.lower() in KNOWN_BOTS:")
+        command_hook = source.index("command_prompt = twitch_toggles.handle_command")
+        self.assertLess(bot_filter, command_hook)
+
     def test_lore_line_is_exactly_two_sentences(self):
         sentences = [part for part in LORE.split(".") if part.strip()]
         self.assertEqual(len(sentences), 2)

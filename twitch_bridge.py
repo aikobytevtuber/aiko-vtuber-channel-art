@@ -233,6 +233,9 @@ async def twitch_session() -> None:
 
             nick, text = match.group(1), match.group(2)
 
+            if nick.lower() in KNOWN_BOTS:
+                continue
+
             # Prop commands must be intercepted before clean_and_filter drops
             # everything starting with "!".
             command_prompt = twitch_toggles.handle_command(
@@ -245,9 +248,6 @@ async def twitch_session() -> None:
                     )
                 chat_queue.append(command_prompt)
                 log.info("Queued command from %s: %s", nick, text)
-                continue
-
-            if nick.lower() in KNOWN_BOTS:
                 continue
 
             # Any human chat activity postpones the idle monologue, even if

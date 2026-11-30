@@ -7,10 +7,12 @@ Flirt weiter, und dieitem-Toggles (Herz/Stern) werden als subtile Betonung genut
 Die Sprache bleibt smoothed (Kokoro + Filter); Tempo wird leicht gesenkt.
 
 ## Was im Modell wirklich vorhanden ist
-- 12 Expressions: `cw`, `fz`, `h`, `hdj`, `ku`, `mz`, `sq`, `x`, `xx`, `yj`, `zs1`, `zs2`
+- 12 Stock-Expressions: `cw`, `fz`, `h`, `hdj`, `ku`, `mz`, `sq`, `x`, `xx`, `yj`, `zs1`, `zs2`
+  + 5 eigene (Task 3, siehe unten) = **17** Expressions insgesamt
 - `x` = Herz (`Param60`), `xx` = Stern (`Param59`) – laut `witch.cdi3.json` (星星/心)
 - `zs1`/`zs2` = zwei Gesten-Parameter (`Param61`/`Param62`)
-- Keine der 12 Expressions ändert `ParamEyeLOpen`/`ParamEyeROpen`
+- Keine der 12 Stock-Expressions ändert `ParamEyeLOpen`/`ParamEyeROpen`;
+  nur die eigenen Task-3-Expressions tun das (Add, moderat)
 - Nur eine Motion-Gruppe: `Idle` (VTube Studio läuft nicht, daher keine Hotkeys nutzbar)
 
 ## Änderungen
@@ -22,6 +24,8 @@ Die Sprache bleibt smoothed (Kokoro + Filter); Tempo wird leicht gesenkt.
    - `eyes_wide.exp3.json`: `ParamEyeLOpen` / `ParamEyeROpen` + Augbrauen leicht anheben
    - `eyes_wide_joy.exp3.json`: Augen weit + Herz-Toggle (für joy/flirt)
    - `eyes_wide_surprise.exp3.json`: Augen weit + Stern-Toggle (für surprise)
+   - `anger_focused.exp3.json`: `Param53` (生气Angry) + Augbrauen senken (für anger)
+   - `sad_soft.exp3.json`: Augbrauen anheben + Augen leicht schließen (für sadness)
    Diese werden in `witch.model3.json` registriert und im `emotionMap` verdrahtet.
 4. `.env`: `KOKORO_SPEED=1.04` (kleiner, ruhiger Schritt; Audio-Filter bleiben).
 5. Kein Eingriff in OBS, VTube Studio oder den fertigen Frontend-Bundle.
@@ -109,19 +113,19 @@ Screenshot evidence `WITCH_EXPRESSION_SCREENSHOTS/expr_NN_name.png` (old-index n
 eye-open change in any stock expression (Task 3 premise).
 
 ### Corrected emotionMap (model_dict.json `witch.emotionMap`, FINAL)
-All eight keys; integer `0..11`; `neutral:0`; required strong emotions distinct. Per
-authoritative ruling (even where vision reads a provisional emotion differently; Task 3
-will re-point joy/smirk/surprise/anger/sadness to purpose-built expressions):
+All eight keys; integer `0..16`; `neutral:0`; required strong emotions distinct.
+Final mapping after Task 2 (+Task 3 re-pointing, see below):
 
-    neutral:0   anger:6   disgust:8   fear:11
-    joy:5       smirk:3   sadness:4   surprise:10
+    neutral:0   anger:15  disgust:8  fear:11
+    joy:13      smirk:12  sadness:16 surprise:14
 
-- **anger:6 (sq)**, **fear:11 (zs2)**, **sadness:4 (ku)**, **disgust:8 (xx)** distinct
-  (`tests/test_witch_expression_map.py`: STRONG incl. disgust; neutral==0).
+- **anger:15 (anger_focused)**, **fear:11 (zs2)**, **sadness:16 (sad_soft)**,
+  **disgust:8 (xx)** distinct (`tests/test_witch_expression_map.py`: STRONG incl. disgust;
+  neutral==0).
 - `h` moved to index 0 in `witch.model3.json` so `neutral:0` is visually neutral AND
   frontend reset lands on `h`.
-- Indices otherwise stable; Task 3 appends `eyes_wide*`/`anger_focused`/`sad_soft` (never
-  reorders) and re-points `joy/smirk/surprise/anger/sadness` per its brief. **Not touched here.**
+- Stock indices 0-11 stable; Task 3 appends `eyes_wide*`/`anger_focused`/`sad_soft` at
+  12-16 (never reorders) and re-points `joy/smirk/surprise/anger/sadness` per its brief.
 
 ### Backups
 - `model_dict.json.bak`, `WITCH_EXPRESSION_DESIGN.md.bak` (pre-edit; kept). `witch.model3.json`
@@ -131,3 +135,28 @@ will re-point joy/smirk/surprise/anger/sadness to purpose-built expressions):
 ### Tests
 - `tests/test_witch_expression_map.py` unchanged assertions (keys/range/neutral==0/distinct);
   not weakened. RED->GREEN earlier; GREEN after reorder+remap.
+
+---
+
+## Task 3: Eye-wide + item-emphasis expressions (final mapping)
+
+Appended (never reordered) to `witch.model3.json` `FileReferences.Expressions`; all
+parameters **Add**-blend, moderate ("deutlich, aber natürlich"); every `Id` verified in
+`witch.cdi3.json`. No blink-group changes (`EyeBlink` stays `ParamEyeLOpen`/`ParamEyeROpen`;
+nothing added; `LipSync` untouched).
+
+| idx | file | what it does | emotionMap |
+|-----|------|--------------|------------|
+| 12 | `eyes_wide.exp3.json` | `ParamEyeLOpen`/`ParamEyeROpen` +0.5, `ParamBrowLY` +0.3 (Augen weit, Brauen leicht heben) | `smirk:12` |
+| 13 | `eyes_wide_joy.exp3.json` | Augen weit +0.4, `ParamBrowLY` +0.3, **`Param60` +20 (Herz-Toggle)** | `joy:13` |
+| 14 | `eyes_wide_surprise.exp3.json` | Augen weit +0.45, `ParamBrowLY` +0.4, **`Param59` +20 (Stern-Toggle)** | `surprise:14` |
+| 15 | `anger_focused.exp3.json` | **`Param53` (生气Angry) +25** (10..40), `ParamBrowLY` -0.5 (Brauen senken) | `anger:15` |
+| 16 | `sad_soft.exp3.json` | `ParamBrowLY` +0.4 (Brauen heben), `ParamEyeLOpen`/`ParamEyeROpen` -0.15 (Augen weich schließen) | `sadness:16` |
+
+Unchanged keys: `neutral:0`, `fear:11`, `disgust:8`. Eye-open Add values in
+`eyes_wide*` stay within 0.2..0.8; `Param53` within 10..40; brow down negative /
+brow up positive. `ParamEyeLOpen`/`ParamEyeROpen` are used *inside* expressions but the
+model's `EyeBlink` **group** itself is not modified.
+
+Tests: `tests/test_witch_new_expressions.py` (TDD; RED->GREEN);
+`tests/test_witch_expression_map.py` + `tests/test_witch_model_config.py` stay green.

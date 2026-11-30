@@ -38,13 +38,13 @@
     "idleMotionGroupName": "Idle",
     "emotionMap": {
       "neutral": 0,
-      "anger": 6,
+      "anger": 15,
       "disgust": 8,
       "fear": 11,
-      "joy": 5,
-      "smirk": 3,
-      "sadness": 4,
-      "surprise": 10
+      "joy": 13,
+      "smirk": 12,
+      "sadness": 16,
+      "surprise": 14
     },
     "tapMotions": {}
   },

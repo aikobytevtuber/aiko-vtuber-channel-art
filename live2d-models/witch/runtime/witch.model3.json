@@ -56,6 +56,26 @@
 			{
 				"Name": "zs2",
 				"File": "expressions/zs2.exp3.json"
+			},
+			{
+				"Name": "eyes_wide",
+				"File": "expressions/eyes_wide.exp3.json"
+			},
+			{
+				"Name": "eyes_wide_joy",
+				"File": "expressions/eyes_wide_joy.exp3.json"
+			},
+			{
+				"Name": "eyes_wide_surprise",
+				"File": "expressions/eyes_wide_surprise.exp3.json"
+			},
+			{
+				"Name": "anger_focused",
+				"File": "expressions/anger_focused.exp3.json"
+			},
+			{
+				"Name": "sad_soft",
+				"File": "expressions/sad_soft.exp3.json"
 			}
 		],
 		"Motions": {

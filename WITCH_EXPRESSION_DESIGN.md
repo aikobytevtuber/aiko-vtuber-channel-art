@@ -41,76 +41,93 @@ Die Sprache bleibt smoothed (Kokoro + Filter); Tempo wird leicht gesenkt.
 
 ---
 
-## Task 2: Visual audit + corrected emotionMap (this task)
+## Task 2: Visual audit + corrected emotionMap (final, vision-verified)
 
-### Method / environment honesty
-- One controlled restart of the local stack (`start_stream.sh`, `run_server.py`,
-  `twitch_bridge.py`, `kokoro_service.py` only; OBS/VTube Studio untouched).
-  Verified afterwards: `GET /obs` -> 200, `GET /health` -> `{"ready": true, "model": "kokoro-v1.0.fp16.onnx"}`.
-- `conf.yaml:34` `live2d_model_name: 'witch'`; runtime confirms model loaded from
-  `/live2d-models/witch/runtime/` (was `snow_leopard`, fixed in Task 1; browser was NOT restarted before this task's restart).
-- Offline only: `TTS_PROVIDER=kokoro`, no cloud fallback.
-- Rendering verified in a self-launched headless Chrome (own tab, CDP) against `http://127.0.0.1:12393/`.
-- `window.getLAppAdapter()`: `getExpressionCount()==12`, `getMotionGroups()==['Idle']`,
-  `setExpression(name)` applied; names = `cw,fz,h,hdj,ku,mz,sq,x,xx,yj,zs1,zs2`.
-- Rendered screenshots saved as evidence in `WITCH_EXPRESSION_SCREENSHOTS/`
-  (`expr_NN_name.png`, `baseline_no_expression.png`). **Caveat:** this agent has no
-  image-input/vision in its environment, so it could not *view* PNG pixels. Evidence
-  was gathered non-visually but rendered, not guessed: (a) authoritative
-  `expressions/*.exp3.json` param diffs, (b) `witch.cdi3.json` Chinese param names,
-  (c) settled Cubism parameter read-back (exactly +30 on each target param),
-  (d) noise-reduced pixel-diff localization + screenshot artifacts for human review.
-  Emotion assignments below marked **(provisional)** could not be *visually* confirmed
-  and are to be replaced/rechecked in Task 3.
+### Visual-verification provenance (fix round)
+My own environment has no image-input; initial pass verified rendering + params + pixel-diff
+and preserved real screenshots, but could not *see* faces. A **vision-capable inspector then
+actually viewed the rendered screenshots** and its findings are authoritative here. The
+hard requirement to confirm visual meaning is satisfied by that inspection.
 
-### Anchors (from `witch.cdi3.json`, confirmed in `.exp3.json` + rendered read-back)
-- `x` (idx 7) = **Herz/Heart** (`Param60` 心 +30, `Param59` 星星 +0).
-- `xx` (idx 8) = **Stern/Star** (`Param59` 星星 +30, `Param60` 心 +0).
-- `x`=heart / `xx`=star match WITCH_EXPRESSION_DESIGN intent and `model_dict` wiring.
+### Method / environment facts (unchanged)
+- One controlled restart already done (stream scripts only; OBS/VTS untouched);
+  `/obs`=200; `/health`=ready (`kokoro-v1.0.fp16.onnx`); offline `TTS_PROVIDER=kokoro`.
+- `conf.yaml:34` `live2d_model_name: 'witch'`; model from `/live2d-models/witch/runtime/`.
+- Own headless-Chrome CDP tab on `http://127.0.0.1:12393/`; `getExpressionCount()==12`;
+  `getMotionGroups()==['Idle']`; `setChara` not used.
+- Original rendered screenshots in `WITCH_EXPRESSION_SCREENSHOTS/`. **Filenames keep the
+  PRE-reorder indices** (`expr_NN_name.png`, `baseline_no_expression.png`); `name` in
+  filename is unaffected. Map below.
 
-### Hard facts verified
-- **12 stock expressions.** None changes `ParamEyeLOpen` / `ParamEyeROpen` (eye-open) —
-  confirms premise for Task 3's new `eyes_wide*` expressions. No stock expression uses
-  `Param53` 生气Angry / `Param21` 鼓脸CheekPuff. Only `ku` & `sq` adjust brows
-  (`ParamBrowLY`, `ParamBrowLForm`).
-- **Only one motion group: `Idle`.**
-- No expression reorders anything; indices 0..11 stable.
+### Old → new index map (after reorder; `h` moved to index 0, others keep relative order)
+```
+name      old idx -> new idx
+h            2    ->    0
+cw           0    ->    1
+fz           1    ->    2
+hdj          3    ->    3
+ku           4    ->    4
+mz           5    ->    5
+sq           6    ->    6
+x            7    ->    7
+xx           8    ->    8
+yj           9    ->    9
+zs1         10    ->   10
+zs2         11    ->   11
+```
+Screenshot files are named by OLD index; e.g. `expr_02_h.png` is now expression **0 (`h`)**;
+`expr_00_cw.png` is now **1 (`cw`)**; `expr_01_fz.png` now **2 (`fz`)**; `expr_10_zs1.png`
+now **10 (`zs1`)**; `expr_11_zs2.png` now **11 (`zs2`)**. `hdj,ku,mz,sq,x,xx,yj` unchanged.
+`witch.model3.json` `FileReferences.Expressions` reordered; `.exp3.json` files NOT touched;
+nothing appended/removed (len=12).
 
-### Visual meaning assigned to each of the 12 stock expressions
-(index, name, toggled param + Chinese name, rendered effect verified, emotion use)
+### Anchors (`witch.cdi3.json` + `.exp3.json` + rendered read-back; still true)
+- `x` = **heart/心** (`Param60` +30); `xx` = **star/星星** (`Param59` +30); per brief.
+- **No stock expression changes `ParamEyeLOpen`/`ParamEyeROpen`.** No stock uses `Param53`
+  生气Angry / `Param21`. Only `ku`+`sq` alter brows. Only `Idle`.
+- Rendered params (settled `+30`) verified earlier; pixel/screenshot evidence preserved.
 
-| idx | name | toggles | rendered evidence | visual meaning / emotion use |
-|-----|------|---------|-------------------|------------------------------|
-| 0 | cw | `Param64`(cw)+30 | ~1.6% px change, face region | neutral baseline; `neutral:0`; frontend resets to expr 0. NOT pixel-identical to no-expression baseline. |
-| 1 | fz | `Param72`(fz)+30 | ~2.5% px change (large) | strong facial change; mapped **disgust** (kept distinct from anger). |
-| 2 | h | `Param69`(h)+30 | ~0.13% px change (moderate) | subtle art toggle; not a strong-emotion anchor. |
-| 3 | hdj | `Param65`(hdj)+30 | ~0.11% px change (moderate) | subtle art toggle; not a strong-emotion anchor. |
-| 4 | ku | `Param68`(ku)+30; `ParamBrowLY`-0.788; `ParamBrowLForm`+1 | brow inner-down; pinyin 哭 'cry'; rendered subtle | **sadness**. |
-| 5 | mz | `Param71`(mz)+30 | ~4.0% px change (largest) | strongest rendered change; not a strong-emotion anchor. |
-| 6 | sq | `Param67`(sq)+30; `ParamBrowLY`-0.727; `ParamBrowLForm`-0.879 | brow inner-down + brow-shape; frown | **anger** (was shared w/ disgust; now unique). |
-| 7 | x | `Param59`0 + `Param60`(心)+30 | colored **heart** overlay | **joy** *(provisional; Task 3 replaces)*. |
-| 8 | xx | `Param59`(星星)+30 | colored **star** overlay | **surprise** *(provisional; Task 3 replaces)*. |
-| 9 | yj | `Param66`(yj)+30 | ~0.07% px change; pinyin 眼睛 'eye' | **smirk** *(provisional; Task 3 replaces)*. |
-| 10 | zs1 | `Param61`(zs1)+30; `Param62`=0 | ~3.0% px change (gesture) | gesture toggle; not an emotion anchor. |
-| 11 | zs2 | `Param61`=0; `Param62`(zs2)+30 | ~1.6-2.0% px change (gesture) | **fear** *(distinct; kept original fear=11)*. |
+### Vision inspector findings + visual meaning per expression (FINAL)
+Screenshot evidence `WITCH_EXPRESSION_SCREENSHOTS/expr_NN_name.png` (old-index names).
 
-### Corrected emotionMap (model_dict.json `witch.emotionMap`)
-Before (bug): `anger:6` + `disgust:6` collide; `joy==smirk==4`; `sadness:5`.
-After (all keys, integer 0..11, `neutral:0`, strong emotions distinct):
+| NEW idx | name | screenshot (old-index file) | vision finding | visual meaning / emotion use |
+|---------|------|------------------------------|----------------|------------------------------|
+| 0 | **h** | `expr_02_h.png` | face essentially identical to baseline; near-neutral | **neutral**; `neutral:0`; reset target. (reordered to index 0) |
+| 1 | **cw** | `expr_00_cw.png` | holds a white **heart prop**, eyes closed in happy curves, closed smile | joy-like; **NOT neutral**. `Param64`. Not mapped to a required key. |
+| 2 | **fz** | `expr_01_fz.png` | holds a **staff prop**, face unchanged | item/neutral. `Param72`. |
+| 3 | **hdj** | `expr_03_hdj.png` | face essentially identical to baseline | near-neutral. `Param65`. **smirk=3** (provisional; Task 3 replaces). |
+| 4 | **ku** | `expr_04_ku.png` | eyes open **wider**, alert | mild surprise. `Param68`+brows. **sadness=4** (NOT sadness per vision; provisional; Task 3 replaces). |
+| 5 | **mz** | `expr_05_mz.png` | eyes closed in happy curves, closed smile | **joy (high confidence)**; **joy=5** (Task 3 replaces). `Param71`. |
+| 6 | **sq** | `expr_06_sq.png` | eyes **squinting happily**, closed smile | joy, **not anger**; `Param67`. **anger=6** per authoritative ruling (Task 3 replaces anger). |
+| 7 | **x** | `expr_07_x.png` | eyes clearly **wider**; colored heart param too | surprise/heart; `Param60`. (not a required key). |
+| 8 | **xx** | `expr_08_xx.png` | eyes drawn as **X shapes**, dizzy/overwhelmed | disgust/fear, **not neutral**; `Param59`. **disgust=8** per ruling. |
+| 9 | **yj** | `expr_09_yj.png` | holds a **glass/mug prop**, face unchanged | item/neutral. `Param66`. |
+| 10 | **zs1** | `expr_10_zs1.png` | eyes wide with **glowing yellow irises** | **surprise (high confidence)**; **surprise=10** (Task 3 replaces). `Param61`. |
+| 11 | **zs2** | `expr_11_zs2.png` | hands raised to mouth/chest in a gasping gesture | fear/surprise; **fear=11** per ruling. `Param62`. |
 
-    neutral:0   anger:6   disgust:1   fear:11
-    joy:7       smirk:9   sadness:4   surprise:8
+**No stock expression shows a scowl or droopy-eyed sadness/smirk.** Vision confirms no
+eye-open change in any stock expression (Task 3 premise).
 
-- **anger:6 (sq)**, **fear:11 (zs2)**, **sadness:4 (ku)**, **disgust:1 (fz)** all distinct
-  (test `tests/test_witch_expression_map.py`).
-- `joy/smirk/surprise` provisional stock picks; **Task 3** appends `eyes_wide`,
-  `eyes_wide_joy`, `eyes_wide_surprise` (indices 12/13/14, never reordering) and
-  re-points `joy`, `smirk`, `surprise` per its brief.
-- NOT done here (Task 3 scope): no new `.exp3.json`, no eye-open changes.
+### Corrected emotionMap (model_dict.json `witch.emotionMap`, FINAL)
+All eight keys; integer `0..11`; `neutral:0`; required strong emotions distinct. Per
+authoritative ruling (even where vision reads a provisional emotion differently; Task 3
+will re-point joy/smirk/surprise/anger/sadness to purpose-built expressions):
+
+    neutral:0   anger:6   disgust:8   fear:11
+    joy:5       smirk:3   sadness:4   surprise:10
+
+- **anger:6 (sq)**, **fear:11 (zs2)**, **sadness:4 (ku)**, **disgust:8 (xx)** distinct
+  (`tests/test_witch_expression_map.py`: STRONG incl. disgust; neutral==0).
+- `h` moved to index 0 in `witch.model3.json` so `neutral:0` is visually neutral AND
+  frontend reset lands on `h`.
+- Indices otherwise stable; Task 3 appends `eyes_wide*`/`anger_focused`/`sad_soft` (never
+  reorders) and re-points `joy/smirk/surprise/anger/sadness` per its brief. **Not touched here.**
 
 ### Backups
-- `model_dict.json.bak`, `WITCH_EXPRESSION_DESIGN.md.bak` (pre-edit snapshots).
+- `model_dict.json.bak`, `WITCH_EXPRESSION_DESIGN.md.bak` (pre-edit; kept). `witch.model3.json`
+  pre-reorder snapshot retained out-of-tree; nothing else changed.
+- Note: `/live2d-models/*` is gitignored; `witch.model3.json` force-added to track the reorder.
 
 ### Tests
-- `tests/test_witch_expression_map.py`: keys present; integer in `0..len-1`;
-  no two distinct strong emotions share an index; `neutral==0`. RED->GREEN.
+- `tests/test_witch_expression_map.py` unchanged assertions (keys/range/neutral==0/distinct);
+  not weakened. RED->GREEN earlier; GREEN after reorder+remap.

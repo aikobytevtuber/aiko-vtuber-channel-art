@@ -39,12 +39,12 @@
     "emotionMap": {
       "neutral": 0,
       "anger": 6,
-      "disgust": 6,
+      "disgust": 1,
       "fear": 11,
-      "joy": 4,
-      "smirk": 4,
-      "sadness": 5,
-      "surprise": 7
+      "joy": 7,
+      "smirk": 9,
+      "sadness": 4,
+      "surprise": 8
     },
     "tapMotions": {}
   },

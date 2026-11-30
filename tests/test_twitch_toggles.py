@@ -148,7 +148,9 @@ class FrontendPollerTests(unittest.TestCase):
     def test_poller_applies_all_witch_parts(self):
         for marker in (
             "/cache/live2d_toggles.json",
-            "setPartVisible",
+            "getIdManager()",
+            "getId(partId)",
+            "setPartOpacityById",
             "Part45",
             "Part42",
             "Part53",
@@ -159,7 +161,16 @@ class FrontendPollerTests(unittest.TestCase):
         ):
             with self.subTest(marker=marker):
                 self.assertIn(marker, self.html)
+        self.assertNotIn("setPartVisible", self.html)
         self.assertRegex(self.html, r"setInterval\([\s\S]*?,\s*500\)")
+
+    def test_bundle_exposes_the_opacity_api_the_poller_uses(self):
+        bundle = (ROOT / "frontend/assets/main-nu7uwxNJ.js").read_text(
+            encoding="utf-8", errors="replace"
+        ).lower()
+        for marker in ("setpartopacitybyid", "getidmanager", "getid(o)", "getmodel()"):
+            with self.subTest(marker=marker):
+                self.assertIn(marker, bundle)
 
     def test_poller_handles_missing_state_file(self):
         self.assertIn("cache: 'no-store'", self.html)

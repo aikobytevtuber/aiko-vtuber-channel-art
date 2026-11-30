@@ -15,8 +15,12 @@ STUDIO_FILTER = (
     "highpass=f=90,"
     "equalizer=f=240:t=q:w=100:g=2,"
     "equalizer=f=8000:t=q:w=1000:g=-3,"
+    "silenceremove=start_periods=1:start_duration=0.02:start_threshold=-45dB,"
     "acompressor=threshold=-20dB:ratio=3:attack=5:release=50,"
-    "alimiter=limit=-1.5dB"
+    "alimiter=limit=-1.5dB,"
+    "afade=t=in:st=0:d=0.015,"
+    "areverse,silenceremove=start_periods=1:start_duration=0.12:"
+    "start_threshold=-45dB,afade=t=in:st=0:d=0.04,areverse"
 )
 
 
@@ -25,7 +29,7 @@ def main():
     parser.add_argument("text", nargs="?",
                         default="Hello, I am Aiko. This is a clean offline Kokoro voice test.")
     parser.add_argument("--voice", default=os.getenv("KOKORO_VOICE", "af_heart"))
-    parser.add_argument("--speed", type=float, default=float(os.getenv("KOKORO_SPEED", "1.08")))
+    parser.add_argument("--speed", type=float, default=float(os.getenv("KOKORO_SPEED", "1.04")))
     parser.add_argument("--no-play", action="store_true")
     args = parser.parse_args()
 

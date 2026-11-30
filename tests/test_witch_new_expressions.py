@@ -26,10 +26,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ENV_PATH = ROOT / ".env"
 KOKORO_SERVICE_PATH = ROOT / "tools" / "kokoro_service.py"
+KOKORO_BENCHMARK_PATH = ROOT / "tools" / "test_kokoro_offline.py"
 KOKORO_SPEED_FILES = (
     KOKORO_SERVICE_PATH,
     ROOT / "tools" / "kokoro_tts.py",
     ROOT / "src" / "open_llm_vtuber" / "tts" / "edge_tts.py",
+    KOKORO_BENCHMARK_PATH,
 )
 RUNTIME = ROOT / "live2d-models" / "witch" / "runtime"
 EXPRESSIONS_DIR = RUNTIME / "expressions"
@@ -92,6 +94,18 @@ EXPECTED_GROUPS = [
 def _load_json(path):
     with open(path, encoding="utf-8") as handle:
         return json.load(handle)
+
+
+def _studio_filter_value(path):
+    """Literal string assigned to STUDIO_FILTER in one file (AST, no import)."""
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(
+            isinstance(target, ast.Name) and target.id == "STUDIO_FILTER"
+            for target in node.targets
+        ):
+            return ast.literal_eval(node.value)
+    raise AssertionError(f"STUDIO_FILTER assignment not found in {path}")
 
 
 def _kokoro_speed_defaults(path):
@@ -317,6 +331,15 @@ class CalmSpeechTempoTests(unittest.TestCase):
             self.fail(f"STUDIO_FILTER is not a literal string: {exc}")
         self.assertIsInstance(value, str, "STUDIO_FILTER is not a literal string")
         self.assertIn("silenceremove", value, "audio smoothing filter was lost")
+
+    def test_kokoro_benchmark_studio_filter_keeps_silenceremove(self):
+        value = _studio_filter_value(KOKORO_BENCHMARK_PATH)
+        self.assertIsInstance(
+            value, str, "benchmark STUDIO_FILTER is not a literal string"
+        )
+        self.assertIn(
+            "silenceremove", value, "benchmark audio smoothing filter was lost"
+        )
 
 
 if __name__ == "__main__":

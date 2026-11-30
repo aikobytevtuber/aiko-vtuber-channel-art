@@ -36,6 +36,7 @@ conda
 .env
 .env.bak
 .env.*
+conf.yaml.bak
 api_keys.py
 src/open_llm_vtuber/llm/user_credentials.json
 

@@ -128,5 +128,46 @@ class ToggleTests(unittest.TestCase):
         self.assertEqual(toggles.COMMAND_REACTIONS["lore"], (LORE,))
 
 
+class FrontendPollerTests(unittest.TestCase):
+    """Deployment guards for the local, uncommitted frontend patch."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.html = (ROOT / "frontend/index.html").read_text(encoding="utf-8")
+
+    def test_obs_mode_script_preserved(self):
+        for marker in (
+            "localStorage.getItem('obsMode')",
+            "New Conversation Started",
+            "MutationObserver",
+            "document.body.click()",
+        ):
+            with self.subTest(marker=marker):
+                self.assertIn(marker, self.html)
+
+    def test_poller_applies_all_witch_parts(self):
+        for marker in (
+            "/cache/live2d_toggles.json",
+            "setPartVisible",
+            "Part45",
+            "Part42",
+            "Part53",
+            "Part2",
+            "Part7",
+            "Part8",
+            "Part9",
+        ):
+            with self.subTest(marker=marker):
+                self.assertIn(marker, self.html)
+        self.assertRegex(self.html, r"setInterval\([\s\S]*?,\s*500\)")
+
+    def test_poller_handles_missing_state_file(self):
+        self.assertIn("cache: 'no-store'", self.html)
+        self.assertIn("Date.now()", self.html)
+        self.assertIn("try {", self.html)
+        self.assertIn("catch (", self.html)
+        self.assertNotIn("throw ", self.html)
+
+
 if __name__ == "__main__":
     unittest.main()

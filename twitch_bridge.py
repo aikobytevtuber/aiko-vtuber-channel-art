@@ -31,6 +31,8 @@ from typing import Any, Optional
 
 import websockets
 
+import twitch_toggles
+
 # ---------------------------------------------------------------------------
 # Configuration (all values can be overridden with environment variables)
 # ---------------------------------------------------------------------------
@@ -230,6 +232,20 @@ async def twitch_session() -> None:
                 continue
 
             nick, text = match.group(1), match.group(2)
+
+            # Prop commands must be intercepted before clean_and_filter drops
+            # everything starting with "!".
+            command_prompt = twitch_toggles.handle_command(
+                text, nick, time.monotonic(), twitch_toggles.TOGGLE_STATE_PATH
+            )
+            if command_prompt is not None:
+                if len(chat_queue) >= MAX_QUEUE:
+                    log.warning(
+                        "Chat queue full (%d); dropping oldest message.", MAX_QUEUE
+                    )
+                chat_queue.append(command_prompt)
+                log.info("Queued command from %s: %s", nick, text)
+                continue
 
             if nick.lower() in KNOWN_BOTS:
                 continue

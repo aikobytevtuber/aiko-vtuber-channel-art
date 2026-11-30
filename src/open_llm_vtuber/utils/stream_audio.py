@@ -61,6 +61,11 @@ def prepare_audio_payload(
 
     try:
         audio = AudioSegment.from_file(audio_path)
+        # Smooth playback: normalize to a stable format, add tiny fades to avoid clicks.
+        audio = audio.set_frame_rate(44100).set_channels(1).set_sample_width(2)
+        fade_ms = min(30, max(0, len(audio) // 10))
+        if fade_ms > 0:
+            audio = audio.fade_in(fade_ms).fade_out(fade_ms)
         audio_bytes = audio.export(format="wav").read()
     except Exception as e:
         raise ValueError(

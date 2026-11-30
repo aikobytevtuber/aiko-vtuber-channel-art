@@ -141,6 +141,34 @@ class WebSocketServer:
             name="web_tool",
         )
 
+        @self.app.post("/api/twitch/prop")
+        async def twitch_prop(payload: dict):
+            """Trigger a prop toggle/lore reaction (for chat commands or future EventSub)."""
+            import time
+            import twitch_toggles
+
+            name = str(payload.get("name", "")).strip().lower().lstrip("!")
+            nick = str(payload.get("nick", "channel_points"))
+            bypass_cooldown = bool(payload.get("bypass_cooldown", True))
+            if name not in twitch_toggles.COMMAND_REACTIONS:
+                return {"ok": False, "error": "unknown_prop"}
+            now = time.monotonic()
+            if not bypass_cooldown and now - twitch_toggles._last_command.get(name, float("-inf")) < twitch_toggles.COMMAND_COOLDOWN:
+                return {"ok": False, "error": "cooldown"}
+            try:
+                visible, line = twitch_toggles.apply_prop(name)
+            except Exception as e:
+                return {"ok": False, "error": str(e)}
+            twitch_toggles._last_command[name] = now
+            prompt = twitch_toggles.build_prop_prompt(name, nick, line)
+            return {"ok": True, "name": name, "visible": visible, "line": line, "prompt": prompt}
+
+        @self.app.get("/api/twitch/toggles")
+        async def twitch_toggles_state():
+            import twitch_toggles
+
+            return {"ok": True, "state": twitch_toggles.load_state()}
+
         # Mount main frontend last (as catch-all)
         self.app.mount(
             "/",

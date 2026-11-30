@@ -74,8 +74,33 @@ def toggle_state(name: str, path: Path = TOGGLE_STATE_PATH) -> bool:
     return state[name]
 
 
+def apply_prop(name: str, path: Path = TOGGLE_STATE_PATH) -> tuple[bool, str]:
+    """Toggle a prop or return lore, returning (visible, reaction_line).
+
+    Designed for reuse by Twitch chat commands and future EventSub/channel-point
+    redemptions.
+    """
+    if name == "lore":
+        return True, COMMAND_REACTIONS[name][0]
+    visible = toggle_state(name, path)
+    line = COMMAND_REACTIONS[name][1] if visible else COMMAND_REACTIONS[name][0]
+    return visible, line
+
+
+def build_prop_prompt(name: str, nick: str, line: str) -> str:
+    return (
+        f"[Director note: Viewer {nick} triggered the {name} prop command. "
+        f'Aiko says exactly: "{line}" '
+        "Speak that line verbatim, no preamble, with one matching emotion tag.]"
+    )
+
+
 def handle_command(
-    text: str, nick: str, now: float, path: Path = TOGGLE_STATE_PATH
+    text: str,
+    nick: str,
+    now: float,
+    path: Path = TOGGLE_STATE_PATH,
+    bypass_cooldown: bool = False,
 ) -> Optional[str]:
     """Return a director-note prompt for a known command, or None."""
     command = text.strip().lower()
@@ -83,23 +108,14 @@ def handle_command(
         return None
 
     name = command[1:]
-    if now - _last_command.get(name, float("-inf")) < COMMAND_COOLDOWN:
+    if not bypass_cooldown and now - _last_command.get(name, float("-inf")) < COMMAND_COOLDOWN:
         return None
 
-    if name == "lore":
-        line = COMMAND_REACTIONS[name][0]
-    else:
-        try:
-            visible = toggle_state(name, path)
-        except (OSError, ValueError):
-            # A cosmetic toggle must never tear down the IRC session.
-            return None
-        lines = COMMAND_REACTIONS[name]
-        line = lines[1] if visible else lines[0]
+    try:
+        _visible, line = apply_prop(name, path)
+    except (OSError, ValueError):
+        # A cosmetic toggle must never tear down the IRC session.
+        return None
 
     _last_command[name] = now
-    return (
-        f"[Director note: Viewer {nick} triggered the {name} prop command. "
-        f'Aiko says exactly: "{line}" '
-        "Speak that line verbatim, no preamble, with one matching emotion tag.]"
-    )
+    return build_prop_prompt(name, nick, line)

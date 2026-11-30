@@ -56,13 +56,21 @@ def load_state(path: Path = TOGGLE_STATE_PATH) -> dict[str, bool]:
 
 
 def toggle_state(name: str, path: Path = TOGGLE_STATE_PATH) -> bool:
-    """Flip one toggle, write the state atomically, and return the new value."""
+    """Flip one toggle, write the state atomically, and return the new value.
+
+    Single-writer invariant: only the bridge coroutine writes this file; no
+    second process should flip parts concurrently.
+    """
     state = load_state(path)
     state[name] = not state[name]
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(state, sort_keys=True), encoding="utf-8")
-    os.replace(tmp, path)
+    try:
+        tmp.write_text(json.dumps(state, sort_keys=True), encoding="utf-8")
+        os.replace(tmp, path)
+    except OSError:
+        tmp.unlink(missing_ok=True)
+        raise
     return state[name]
 
 
@@ -77,15 +85,19 @@ def handle_command(
     name = command[1:]
     if now - _last_command.get(name, float("-inf")) < COMMAND_COOLDOWN:
         return None
-    _last_command[name] = now
 
     if name == "lore":
         line = COMMAND_REACTIONS[name][0]
     else:
-        visible = toggle_state(name, path)
+        try:
+            visible = toggle_state(name, path)
+        except (OSError, ValueError):
+            # A cosmetic toggle must never tear down the IRC session.
+            return None
         lines = COMMAND_REACTIONS[name]
         line = lines[1] if visible else lines[0]
 
+    _last_command[name] = now
     return (
         f"[Director note: Viewer {nick} triggered the {name} prop command. "
         f'Aiko says exactly: "{line}" '

@@ -4,6 +4,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import twitch_bridge
 import twitch_toggles as toggles
@@ -116,6 +117,12 @@ class ToggleTests(unittest.TestCase):
     def test_atomic_write_leaves_no_temp_file(self):
         toggles.toggle_state("glasses", self.path)
         self.assertEqual(list(self.path.parent.iterdir()), [self.path])
+
+    def test_state_write_error_does_not_burn_cooldown(self):
+        with mock.patch.object(toggles, "toggle_state", side_effect=OSError("disk full")):
+            self.assertIsNone(toggles.handle_command("!hat", "hana", 6000.0, self.path))
+        # A failed write must not consume the 15 s cooldown.
+        self.assertIn(HAT_OFF, toggles.handle_command("!hat", "hana", 6001.0, self.path))
 
     def test_reconnect_backoff_unchanged(self):
         source = (ROOT / "twitch_bridge.py").read_text(encoding="utf-8")

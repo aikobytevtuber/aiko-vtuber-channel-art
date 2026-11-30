@@ -31,14 +31,27 @@
 - Ruling (low, no change): the 15 s cooldown stays per command, not one global gate — that wording was explicit in the approved design and prevents `!lore` from blocking `!hat`.
 - Ruling (low, no change): fixed temp filename is safe under the documented single-writer invariant; a lock would add complexity without a second writer.
 
+## Twitch setup (2026-11-30, partial - automation-blocked on uploads)
+
+- Login via Safari confirmed as `aikobyte` (username + display name); in-app browser bypassed for Safari due to Twitch support.
+- JavaScript-from-Apple-Events enabled in Safari; profile/dashboard pages read/edited via AppleScript+JS.
+- Bio set to approved text and re-read after reload - byte-identical.
+- Stream title set to approved title and re-read (`81/140` chars); live-notification field unchanged.
+- Category set to `Just Chatting` and re-read back.
+- Tags added/verified in Stream Info dialog: `VTuber`, `AI`, `Anime`, `English`, `ChatInteraction`.
+- Profile avatar uploaded via Safari (React file-input injection -> crop modal -> Speichern) using regenerated aesthetic `twitch_assets/profile_avatar.png`; dialog closed after save.
+- Aesthetic asset refresh: `tools/generate_twitch_assets.py` upgraded (gradient/glow/rune/starfield/panel styling) and regenerated all 6 files; `tests.test_generate_twitch_assets` 4/4 OK, `py_compile` OK.
+
+### Blocked / remaining (Twitch UI automation)
+- **Profile banner** (`twitch_assets/channel_banner.png`, 1200x480): Brand/profile banner upload dialogs opened; native file-picker sheet handling and React file injection both resulted in "ZEITÜBERSCHREITUNG BEIM HOCHLADEN" / no file attached. Not saved.
+- **Offline/Video-Player-Banner** (`twitch_assets/offline_screen.png`, 1920x1080): Brand page "Video-Player-Banner -> Aktualisieren" identified; upload not completed due same file-attach friction.
+- **Info panels** (About Aiko / Spellbook Rules / Chat Commands, using `panel_about.png`, `panel_rules.png`, `panel_commands.png`): channel About "Panels bearbeiten" toggle enabled but classic "Panel hinzufügen / Text- oder Bild-Panel" control not found in current Twitch UI; dashboard about page has bio/social links only. Panels not created.
+- Ruling: I did not fake completion or use destructive workarounds. Remaining uploads/panels need manual completion in the logged-in Twitch UI or a Twitch API token with channel customization scope. — Cost: Task 5 not fully closed; user must do 3 upload/panel actions manually.
+
 ## Tasks
 
-- Task 1: pending
-- Task 2: pending
-- Task 3: pending
-- Task 4: pending
-- Task 5: pending
-Task 1: complete (commits 1e532de..18014e7, tests: .venv/bin/python -m unittest discover -s tests -v → OK)
-Task 2: complete (commits 18014e7..ac99726, tests: .venv/bin/python -m unittest discover -s tests -v → OK)
-Task 3: complete (commits ac99726..51e7a41, tests: .venv/bin/python -m unittest discover -s tests -v → OK)
-Task 4: complete (commits 51e7a41f..0f8e718, tests: .venv/bin/python -m unittest discover -s tests -v → OK)
+- Task 1: complete (commits 1e532de..18014e7, tests: .venv/bin/python -m unittest discover -s tests -v → OK)
+- Task 2: complete (commits 18014e7..ac99726, tests: .venv/bin/python -m unittest discover -s tests -v → OK)
+- Task 3: complete (commits ac99726..51e7a41, tests: .venv/bin/python -m unittest discover -s tests -v → OK)
+- Task 4: complete (commits 51e7a41..0f8e718, tests: .venv/bin/python -m unittest discover -s tests -v → OK)
+- Task 5: partial (avatar+text settings done; banner/offline/panels blocked by Twitch upload UI automation; see "Blocked / remaining")

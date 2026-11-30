@@ -12,11 +12,15 @@ the 12 stock ones) and wired into ``emotionMap``:
 All new parameters are Add-blend; values stay moderate.
 """
 
+import ast
 import json
+import re
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+ENV_PATH = ROOT / ".env"
+KOKORO_SERVICE_PATH = ROOT / "tools" / "kokoro_service.py"
 RUNTIME = ROOT / "live2d-models" / "witch" / "runtime"
 EXPRESSIONS_DIR = RUNTIME / "expressions"
 MODEL_PATH = RUNTIME / "witch.model3.json"
@@ -242,6 +246,27 @@ class EmotionMapWiringTests(unittest.TestCase):
         self.assertEqual(emotion_map["neutral"], 0)
         self.assertEqual(emotion_map["fear"], 11)
         self.assertEqual(emotion_map["disgust"], 8)
+
+
+class CalmSpeechTempoTests(unittest.TestCase):
+    def test_env_sets_calmer_kokoro_speed(self):
+        text = ENV_PATH.read_text(encoding="utf-8")
+        match = re.search(r"(?m)^\s*KOKORO_SPEED\s*=\s*([^\s#]+)", text)
+        self.assertIsNotNone(match, "KOKORO_SPEED missing from .env")
+        self.assertEqual(match.group(1), "1.04", "KOKORO_SPEED should be 1.04")
+
+    def test_kokoro_studio_filter_keeps_silenceremove(self):
+        tree = ast.parse(KOKORO_SERVICE_PATH.read_text(encoding="utf-8"))
+        value = None
+        for node in tree.body:
+            if isinstance(node, ast.Assign) and any(
+                isinstance(target, ast.Name) and target.id == "STUDIO_FILTER"
+                for target in node.targets
+            ):
+                value = ast.literal_eval(node.value)
+                break
+        self.assertIsInstance(value, str, "STUDIO_FILTER is not a literal string")
+        self.assertIn("silenceremove", value, "audio smoothing filter was lost")
 
 
 if __name__ == "__main__":

@@ -20,7 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MODEL = os.getenv("KOKORO_MODEL", os.path.join(ROOT, "models", "kokoro-v1.0.fp16.onnx"))
 VOICES = os.getenv("KOKORO_VOICES", os.path.join(ROOT, "models", "voices-v1.0.bin"))
 VOICE = os.getenv("KOKORO_VOICE", "af_heart")
-SPEED = float(os.getenv("KOKORO_SPEED", "1.08"))
+SPEED = float(os.getenv("KOKORO_SPEED", "1.04"))
 PORT = int(os.getenv("KOKORO_PORT", "12394"))
 STUDIO_FILTER = (
     "highpass=f=90,"

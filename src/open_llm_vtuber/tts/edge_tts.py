@@ -94,7 +94,7 @@ class TTSEngine(TTSInterface):
                 os.getenv("KOKORO_VOICES", "models/voices-v1.0.bin")
             ),
             "KOKORO_VOICE": os.getenv("KOKORO_VOICE", "af_heart"),
-            "KOKORO_SPEED": os.getenv("KOKORO_SPEED", "1.08"),
+            "KOKORO_SPEED": os.getenv("KOKORO_SPEED", "1.04"),
         }
         payload = {
             "text": text,

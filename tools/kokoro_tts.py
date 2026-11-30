@@ -8,7 +8,7 @@ def main():
     text = sys.argv[1]
     out_path = sys.argv[2]
     voice = os.getenv("KOKORO_VOICE", "af_heart")
-    speed = float(os.getenv("KOKORO_SPEED", "1.08"))
+    speed = float(os.getenv("KOKORO_SPEED", "1.04"))
 
     from kokoro_onnx import Kokoro
     import soundfile as sf

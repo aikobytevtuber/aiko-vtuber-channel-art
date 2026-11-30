@@ -1,4 +1,6 @@
-"""Task 3: purpose-built eye-wide + item-emphasis witch expressions.
+"""Witch expressions (Task 3) and calmer speech tempo (Task 4).
+
+Task 3: purpose-built eye-wide + item-emphasis witch expressions.
 
 Five new Live2D expressions are appended to the witch model (never reordering
 the 12 stock ones) and wired into ``emotionMap``:
@@ -10,6 +12,9 @@ the 12 stock ones) and wired into ``emotionMap``:
 - sad_soft             -> sadness    (brow up + softer/closed eyes)
 
 All new parameters are Add-blend; values stay moderate.
+
+Task 4: ``.env`` and every offline Kokoro speed fallback use 1.04, and the
+smoothed audio chain still contains its ``silenceremove`` filter.
 """
 
 import ast
@@ -21,6 +26,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ENV_PATH = ROOT / ".env"
 KOKORO_SERVICE_PATH = ROOT / "tools" / "kokoro_service.py"
+KOKORO_SPEED_FILES = (
+    KOKORO_SERVICE_PATH,
+    ROOT / "tools" / "kokoro_tts.py",
+    ROOT / "src" / "open_llm_vtuber" / "tts" / "edge_tts.py",
+)
 RUNTIME = ROOT / "live2d-models" / "witch" / "runtime"
 EXPRESSIONS_DIR = RUNTIME / "expressions"
 MODEL_PATH = RUNTIME / "witch.model3.json"
@@ -82,6 +92,27 @@ EXPECTED_GROUPS = [
 def _load_json(path):
     with open(path, encoding="utf-8") as handle:
         return json.load(handle)
+
+
+def _kokoro_speed_defaults(path):
+    """String fallbacks passed to getenv("KOKORO_SPEED", ...) in one file."""
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    defaults = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        func = node.func
+        name = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", None)
+        if name != "getenv" or len(node.args) < 2:
+            continue
+        key, fallback = node.args[0], node.args[1]
+        if (
+            isinstance(key, ast.Constant)
+            and key.value == "KOKORO_SPEED"
+            and isinstance(fallback, ast.Constant)
+        ):
+            defaults.append(fallback.value)
+    return defaults
 
 
 def _expression_path(stem):
@@ -255,16 +286,35 @@ class CalmSpeechTempoTests(unittest.TestCase):
         self.assertIsNotNone(match, "KOKORO_SPEED missing from .env")
         self.assertEqual(match.group(1), "1.04", "KOKORO_SPEED should be 1.04")
 
+    def test_no_stale_1_08_kokoro_speed_defaults(self):
+        for path in KOKORO_SPEED_FILES:
+            defaults = _kokoro_speed_defaults(path)
+            self.assertTrue(defaults, f"{path}: no KOKORO_SPEED fallback found")
+            self.assertNotIn(
+                "1.08", defaults, f"{path}: stale 1.08 Kokoro speed default"
+            )
+            self.assertTrue(
+                all(value == "1.04" for value in defaults),
+                f"{path}: Kokoro speed defaults are {defaults}, expected 1.04",
+            )
+
     def test_kokoro_studio_filter_keeps_silenceremove(self):
         tree = ast.parse(KOKORO_SERVICE_PATH.read_text(encoding="utf-8"))
-        value = None
+        value_node = None
         for node in tree.body:
             if isinstance(node, ast.Assign) and any(
                 isinstance(target, ast.Name) and target.id == "STUDIO_FILTER"
                 for target in node.targets
             ):
-                value = ast.literal_eval(node.value)
+                value_node = node.value
                 break
+        self.assertIsNotNone(
+            value_node, "STUDIO_FILTER assignment not found in kokoro_service.py"
+        )
+        try:
+            value = ast.literal_eval(value_node)
+        except (ValueError, TypeError, SyntaxError) as exc:
+            self.fail(f"STUDIO_FILTER is not a literal string: {exc}")
         self.assertIsInstance(value, str, "STUDIO_FILTER is not a literal string")
         self.assertIn("silenceremove", value, "audio smoothing filter was lost")
 

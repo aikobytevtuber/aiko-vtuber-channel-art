@@ -145,6 +145,8 @@ chat_queue: collections.deque[str] = collections.deque(maxlen=MAX_QUEUE)
 last_user_message: dict[str, float] = {}
 
 ws_ready = asyncio.Event()
+config_ready = asyncio.Event()
+CONFIG_SWITCH_PAYLOAD = json.dumps({"type": "switch-config", "file": "conf.yaml"})
 current_ws: Optional[Any] = None
 
 speaking = False
@@ -326,8 +328,11 @@ def handle_server_message(raw: object) -> None:
             last_activity = time.monotonic()
     elif msg_type == "error":
         log.error("Server error: %s", data.get("message"))
+    elif msg_type == "config-switched":
+        log.info("Live config: %s", data.get("message"))
     elif msg_type == "set-model-and-conf":
         log.info("Avatar session ready (client_uid=%s).", data.get("client_uid"))
+        config_ready.set()
 
 
 async def ws_loop() -> None:
@@ -347,10 +352,20 @@ async def ws_loop() -> None:
                 current_ws = ws
                 ws_ready.set()
                 backoff = 1.0
+                config_switched = False
                 log.info("Connected to avatar WebSocket %s", WS_URL)
 
                 async for raw in ws:
                     handle_server_message(raw)
+                    # The server caches conf.yaml at startup. Reload it inside
+                    # this bridge session only, so OBS and the server stay up.
+                    if not config_switched and config_ready.is_set():
+                        try:
+                            await ws.send(CONFIG_SWITCH_PAYLOAD)
+                            log.info("Requested live reload of conf.yaml.")
+                        except Exception as exc:
+                            log.warning("Could not reload conf.yaml: %s", exc)
+                        config_switched = True
 
         except asyncio.CancelledError:
             raise
@@ -358,6 +373,7 @@ async def ws_loop() -> None:
             log.warning("Avatar WebSocket error: %s", exc)
         finally:
             ws_ready.clear()
+            config_ready.clear()
             current_ws = None
             speaking = False
 

@@ -11,6 +11,10 @@ from loguru import logger
 from typing import AsyncIterator, List, Dict, Any
 
 from .stateless_llm_interface import StatelessLLMInterface
+from ...tts.speech_safety import SpeechSafety
+
+
+_speech_safety = SpeechSafety()
 
 
 TEMPLATES = {
@@ -174,7 +178,9 @@ class AsyncLLMWithTemplate(StatelessLLMInterface):
             logger.info(f"Model: {self.model}")
             logger.info(f"Messages: {messages}")
             logger.info(f"temperature: {self.temperature}")
-            yield "Error calling the chat endpoint: Error occurred while generating response. See the logs for details."
+            fallback = _speech_safety.guard(f"LLM API WITH TEMPLATE: {e}")
+            if fallback:
+                yield fallback
         finally:
             # make sure the stream is properly closed
             # so when interrupted, no more tokens will being generated.

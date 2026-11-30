@@ -321,6 +321,14 @@ class ServiceContext:
             logger.critical("Try to proceed without Live2D...")
 
     def init_asr(self, asr_config: ASRConfig) -> None:
+        # AI-only streaming does not use a microphone.  Skipping ASR saves
+        # several hundred MB of RAM and avoids downloading the SenseVoice model.
+        if os.getenv("AI_ONLY_STREAM") == "1":
+            logger.info("AI_ONLY_STREAM=1: skipping ASR initialization.")
+            self.asr_engine = None
+            self.character_config.asr_config = asr_config
+            return
+
         if not self.asr_engine or (self.character_config.asr_config != asr_config):
             logger.info(f"Initializing ASR: {asr_config.asr_model}")
             self.asr_engine = ASRFactory.get_asr_system(

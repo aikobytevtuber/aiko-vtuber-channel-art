@@ -256,7 +256,10 @@ class WebSocketHandler:
         if handler:
             await handler(websocket, client_uid, data)
         else:
-            if msg_type != "frontend-playback-complete":
+            if msg_type not in (
+                "frontend-playback-complete",
+                "user-input-transcription",
+            ):
                 logger.warning(f"Unknown message type: {msg_type}")
 
     async def _handle_group_operation(

@@ -164,6 +164,7 @@ async def finalize_conversation_turn(
     websocket_send: WebSocketSend,
     client_uid: str,
     broadcast_ctx: Optional[BroadcastContext] = None,
+    playback_ack_timeout: float = 1.0,
 ) -> None:
     """Finalize a conversation turn"""
     if tts_manager.task_list:
@@ -171,12 +172,16 @@ async def finalize_conversation_turn(
         await websocket_send(json.dumps({"type": "backend-synth-complete"}))
 
         response = await message_handler.wait_for_response(
-            client_uid, "frontend-playback-complete"
+            client_uid,
+            "frontend-playback-complete",
+            timeout=playback_ack_timeout,
         )
 
         if not response:
+            # A client may disconnect mid-playback. Never skip the end signal:
+            # the proxy queue stays "active" until it sees conversation-chain-end,
+            # which would silently swallow every later chat message.
             logger.warning(f"No playback completion response from {client_uid}")
-            return
 
     await websocket_send(json.dumps({"type": "force-new-message"}))
 

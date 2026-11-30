@@ -1,3 +1,6 @@
+import asyncio
+import re
+
 """Description: This file contains the implementation of the `AsyncLLM` class.
 This class is responsible for handling asynchronous interaction with OpenAI API compatible
 endpoints for language generation.
@@ -19,6 +22,23 @@ from loguru import logger
 
 from .stateless_llm_interface import StatelessLLMInterface
 from ...mcpp.types import ToolCallObject
+from ...tts.speech_safety import SpeechSafety
+
+
+# A short in-character fallback is used at most once per cooldown window.
+_speech_safety = SpeechSafety()
+
+# A daily quota exhaustion is not a transient rate limit: retrying only burns
+# more quota and keeps the avatar silent for ~42s. Fail fast in that case.
+_QUOTA_EXHAUSTED_RE = re.compile(
+    r"(?:exceeded your current quota|resource_exhausted|free[ _-]?tier|"
+    r"retry in \d+\s*h|per day)",
+    re.IGNORECASE,
+)
+
+
+def _is_quota_exhausted(error: BaseException) -> bool:
+    return bool(_QUOTA_EXHAUSTED_RE.search(str(error)))
 
 
 class AsyncLLM(StatelessLLMInterface):
@@ -97,15 +117,32 @@ class AsyncLLM(StatelessLLMInterface):
 
             available_tools = tools if self.support_tools else NOT_GIVEN
 
-            stream: AsyncStream[
-                ChatCompletionChunk
-            ] = await self.client.chat.completions.create(
-                messages=messages_with_system,
-                model=self.model,
-                stream=True,
-                temperature=self.temperature,
-                tools=available_tools,
-            )
+            # Retry on rate limit with exponential backoff
+            max_retries = 4
+            for attempt in range(max_retries):
+                try:
+                    stream: AsyncStream[
+                        ChatCompletionChunk
+                    ] = await self.client.chat.completions.create(
+                        messages=messages_with_system,
+                        model=self.model,
+                        stream=True,
+                        temperature=self.temperature,
+                        tools=available_tools,
+                    )
+                    break
+                except RateLimitError as e:
+                    if _is_quota_exhausted(e):
+                        logger.warning(
+                            f"Daily quota exhausted for {self.model}; skipping retries."
+                        )
+                        raise
+                    if attempt == max_retries - 1:
+                        raise
+                    wait = min(5 * (2 ** attempt), 30)
+                    logger.warning(f"Rate limit hit, retrying in {wait}s (attempt {attempt+1}/{max_retries})")
+                    await asyncio.sleep(wait)
+
             logger.debug(
                 f"Tool Support: {self.support_tools}, Available tools: {available_tools}"
             )
@@ -205,13 +242,17 @@ class AsyncLLM(StatelessLLMInterface):
             logger.error(
                 f"Error calling the chat endpoint: Connection error. Failed to connect to the LLM API. \nCheck the configurations and the reachability of the LLM backend. \nSee the logs for details. \nTroubleshooting with documentation: https://open-llm-vtuber.github.io/docs/faq#%E9%81%87%E5%88%B0-error-calling-the-chat-endpoint-%E9%94%99%E8%AF%AF%E6%80%8E%E4%B9%88%E5%8A%9E \n{e.__cause__}"
             )
-            yield "Error calling the chat endpoint: Connection error. Failed to connect to the LLM API. Check the configurations and the reachability of the LLM backend. See the logs for details. Troubleshooting with documentation: [https://open-llm-vtuber.github.io/docs/faq#%E9%81%87%E5%88%B0-error-calling-the-chat-endpoint-%E9%94%99%E8%AF%AF%E6%80%8E%E4%B9%88%E5%8A%9E]"
+            fallback = _speech_safety.guard(f"Error calling the chat endpoint: {e}")
+            if fallback:
+                yield fallback
 
         except RateLimitError as e:
             logger.error(
                 f"Error calling the chat endpoint: Rate limit exceeded: {e.response}"
             )
-            yield "Error calling the chat endpoint: Rate limit exceeded. Please try again later. See the logs for details."
+            fallback = _speech_safety.guard(f"Error calling the chat endpoint: {e}")
+            if fallback:
+                yield fallback
 
         except APIError as e:
             if "does not support tools" in str(e):
@@ -226,7 +267,9 @@ class AsyncLLM(StatelessLLMInterface):
             logger.info(f"Model: {self.model}")
             logger.info(f"Messages: {messages}")
             logger.info(f"temperature: {self.temperature}")
-            yield "Error calling the chat endpoint: Error occurred while generating response. See the logs for details."
+            fallback = _speech_safety.guard(f"Error calling the chat endpoint: {e}")
+            if fallback:
+                yield fallback
 
         finally:
             # make sure the stream is properly closed

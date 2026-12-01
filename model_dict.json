@@ -1,30 +1,73 @@
 [
-    {
-        "name": "mao_pro",
-        "description": "",
-        "url": "/live2d-models/mao_pro/runtime/mao_pro.model3.json",
-        "kScale": 0.5,
-        "initialXshift": 0,
-        "initialYshift": 0,
-        "kXOffset": 1150,
-        "idleMotionGroupName": "Idle",
-        "emotionMap": {
-            "neutral": 0,
-            "anger": 2,
-            "disgust": 2,
-            "fear": 1,
-            "joy": 3,
-            "smirk": 3,
-            "sadness": 1,
-            "surprise": 3
-        },
-        "tapMotions": {
-            "HitAreaHead": {
-                "": 1
-            },
-            "HitAreaBody": {
-                "": 1
-            }
-        }
+  {
+    "name": "mao_pro",
+    "description": "",
+    "url": "/live2d-models/mao_pro/runtime/mao_pro.model3.json",
+    "kScale": 0.5,
+    "initialXshift": 0,
+    "initialYshift": 0,
+    "kXOffset": 1150,
+    "idleMotionGroupName": "Idle",
+    "emotionMap": {
+      "neutral": 0,
+      "anger": 2,
+      "disgust": 2,
+      "fear": 1,
+      "joy": 3,
+      "smirk": 3,
+      "sadness": 1,
+      "surprise": 3
+    },
+    "tapMotions": {
+      "HitAreaHead": {
+        "": 1
+      },
+      "HitAreaBody": {
+        "": 1
+      }
     }
+  },
+  {
+    "name": "witch",
+    "description": "Custom witch Live2D model",
+    "url": "/live2d-models/witch/runtime/witch.model3.json",
+    "kScale": 0.5,
+    "initialXshift": 0,
+    "initialYshift": 0,
+    "kXOffset": 1150,
+    "idleMotionGroupName": "Idle",
+    "emotionMap": {
+      "neutral": 0,
+      "anger": 15,
+      "disgust": 8,
+      "fear": 11,
+      "joy": 13,
+      "smirk": 12,
+      "sadness": 16,
+      "surprise": 14,
+      "blush": 7
+    },
+    "tapMotions": {}
+  },
+  {
+    "name": "snow_leopard",
+    "description": "Free Snow Leopard trial model",
+    "url": "/live2d-models/snow_leopard/runtime/snow_leopard.model3.json",
+    "kScale": 2.8,
+    "initialXshift": 0.0,
+    "initialYshift": -0.35,
+    "kXOffset": 1150,
+    "idleMotionGroupName": "Idle",
+    "emotionMap": {
+      "neutral": 0,
+      "joy": 1,
+      "smirk": 2,
+      "sadness": 3,
+      "surprise": 4,
+      "anger": 5,
+      "fear": 6,
+      "disgust": 7
+    },
+    "tapMotions": {}
+  }
 ]

@@ -4,7 +4,7 @@ from uuid import uuid4
 import numpy as np
 from datetime import datetime
 from fastapi import APIRouter, WebSocket, UploadFile, File, Response
-from starlette.responses import JSONResponse
+from starlette.responses import HTMLResponse, JSONResponse
 from starlette.websockets import WebSocketDisconnect
 from loguru import logger
 from .service_context import ServiceContext
@@ -57,6 +57,26 @@ def init_proxy_route(server_url: str) -> APIRouter:
     """
     router = APIRouter()
     proxy_handler = ProxyHandler(server_url)
+
+    @router.get("/obs")
+    async def obs_entrypoint():
+        """OBS entry point: point localStorage at proxy-ws and load the UI."""
+        return HTMLResponse(
+            """<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Open LLM VTuber (OBS)</title>
+    <script>
+      const wsProto = location.protocol === 'https:' ? 'wss://' : 'ws://';
+      localStorage.setItem('wsUrl', JSON.stringify(wsProto + location.host + '/proxy-ws'));
+      localStorage.setItem('obsMode', '1');
+      location.replace('/?obs=' + Date.now());
+    </script>
+  </head>
+  <body style="background:transparent"></body>
+</html>"""
+        )
 
     @router.websocket("/proxy-ws")
     async def proxy_endpoint(websocket: WebSocket):

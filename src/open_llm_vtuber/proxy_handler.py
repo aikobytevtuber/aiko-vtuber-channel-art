@@ -269,16 +269,18 @@ class ProxyHandler:
             if "audio" not in message
             else {
                 **{k: v for k, v in message.items() if k != "audio"},
-                "audio": f"[Audio data, {len(message.get('audio', ''))} bytes truncated]",
+                "audio": f"[Audio data, {len(message.get('audio') or '')} bytes truncated]",
             }
         )
 
-        if "volumes" in log_msg and len(log_msg.get("volumes", [])) > 10:
-            log_msg["volumes"] = f"[{len(message.get('volumes', []))} volume values]"
+        if "volumes" in log_msg and len(log_msg.get("volumes") or []) > 10:
+            log_msg["volumes"] = f"[{len(message.get('volumes') or [])} volume values]"
 
         logger.debug(f"Broadcasting to clients (excluding {exclude_client}): {log_msg}")
 
-        for client_id, websocket in self.clients.items():
+        # Snapshot the clients: send_json awaits, and another task can add or
+        # remove a client while we iterate the live dict (RuntimeError otherwise).
+        for client_id, websocket in list(self.clients.items()):
             # Skip the excluded client
             if exclude_client and client_id == exclude_client:
                 continue

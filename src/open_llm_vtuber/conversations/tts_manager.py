@@ -9,6 +9,7 @@ from loguru import logger
 from ..agent.output_types import DisplayText, Actions
 from ..live2d_model import Live2dModel
 from ..tts.tts_interface import TTSInterface
+from ..tts.speech_safety import SpeechSafety
 from ..utils.stream_audio import prepare_audio_payload
 from .types import WebSocketSend
 
@@ -26,6 +27,7 @@ class TTSTaskManager:
         # Counter for maintaining order
         self._sequence_counter = 0
         self._next_sequence_to_send = 0
+        self._speech_safety = SpeechSafety()
 
     async def speak(
         self,
@@ -61,6 +63,18 @@ class TTSTaskManager:
 
             await self._send_silent_payload(display_text, actions, current_sequence)
             return
+
+        guarded_text = self._speech_safety.guard(tts_text)
+        if guarded_text is None:
+            current_sequence = self._sequence_counter
+            self._sequence_counter += 1
+            if not self._sender_task or self._sender_task.done():
+                self._sender_task = asyncio.create_task(
+                    self._process_payload_queue(websocket_send)
+                )
+            await self._send_silent_payload(display_text, actions, current_sequence)
+            return
+        tts_text = guarded_text
 
         logger.debug(
             f"🏃Queuing TTS task for: '''{tts_text}''' (by {display_text.name})"

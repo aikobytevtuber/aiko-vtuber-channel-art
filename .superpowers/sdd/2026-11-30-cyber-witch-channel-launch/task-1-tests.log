@@ -1,0 +1,82 @@
+test_emote_spam_is_dropped_before_llm (test_aiko_guards.ChatFilterTests) ... ok
+test_links_are_dropped_before_llm (test_aiko_guards.ChatFilterTests) ... ok
+test_normal_chat_reaches_the_llm (test_aiko_guards.ChatFilterTests) ... ok
+test_prompt_injection_is_dropped_before_llm (test_aiko_guards.ChatFilterTests) ... ok
+test_viewer_bot_spam_is_dropped_before_llm (test_aiko_guards.ChatFilterTests) ... ok
+test_fallback_is_available_again_after_cooldown (test_aiko_guards.SpeechSafetyTests) ... 17:15:48 [INFO] Suppressed technical error before TTS: Rate limit exceeded
+17:15:48 [INFO] Suppressed technical error before TTS: Rate limit exceeded
+17:15:48 [INFO] Suppressed technical error before TTS: Rate limit exceeded
+ok
+test_normal_speech_is_unchanged (test_aiko_guards.SpeechSafetyTests) ... ok
+test_raw_api_error_becomes_one_in_character_fallback (test_aiko_guards.SpeechSafetyTests) ... 17:15:48 [INFO] Suppressed technical error before TTS: Error calling the chat endpoint: Rate limit exceeded. See the logs.
+17:15:48 [INFO] Suppressed technical error before TTS: WSServerHandshakeError: 403
+ok
+test_filters_keep_internal_pauses_between_words (test_audio_smoothing.AudioSmoothingTests) ... ok
+test_filters_trim_silent_edges_between_sentences (test_audio_smoothing.AudioSmoothingTests) ... ok
+test_chain_end_is_sent_when_client_never_acknowledges_playback (test_conversation_finalize_no_ack.FinalizeWithoutAckTests) ... 2026-11-30 17:15:49.457 | WARNING  | src.open_llm_vtuber.message_handler:wait_for_response:49 - Timeout waiting for frontend-playback-complete (ID: None) from gone-client
+2026-11-30 17:15:49.457 | WARNING  | src.open_llm_vtuber.conversations.conversation_utils:finalize_conversation_turn:184 - No playback completion response from gone-client
+2026-11-30 17:15:49.458 | INFO     | src.open_llm_vtuber.conversations.conversation_utils:send_conversation_end_signal:217 - 😎👍✅ Conversation Chain 😊 completed!
+ok
+test_default_config_does_not_wait_a_minute_for_missing_ack (test_conversation_finalize_no_ack.FinalizeWithoutAckTests) ... 2026-11-30 17:15:50.481 | WARNING  | src.open_llm_vtuber.message_handler:wait_for_response:49 - Timeout waiting for frontend-playback-complete (ID: None) from obs-client
+2026-11-30 17:15:50.482 | WARNING  | src.open_llm_vtuber.conversations.conversation_utils:finalize_conversation_turn:184 - No playback completion response from obs-client
+2026-11-30 17:15:50.483 | INFO     | src.open_llm_vtuber.conversations.conversation_utils:send_conversation_end_signal:217 - 😎👍✅ Conversation Chain 😊 completed!
+ok
+test_expressions_are_wired_to_emotion_map (test_live2d_motion.Live2DMotionTests) ... ok
+test_idle_and_talk_motion_groups_exist (test_live2d_motion.Live2DMotionTests) ... ok
+test_idle_motion_moves_head_breath_and_body (test_live2d_motion.Live2DMotionTests) ... ok
+test_talk_motion_is_a_non_looping_reaction (test_live2d_motion.Live2DMotionTests) ... ok
+test_daily_quota_error_is_not_retried (test_llm_quota_failfast.QuotaFailFastTests) ... 2026-11-30 17:15:50.619 | INFO     | src.open_llm_vtuber.agent.stateless_llm.openai_compatible_llm:__init__:76 - Initialized AsyncLLM with the parameters: http://localhost:1/v1, test
+2026-11-30 17:15:51.447 | DEBUG    | src.open_llm_vtuber.agent.stateless_llm.openai_compatible_llm:chat_completion:116 - Messages: [{'role': 'system', 'content': 'be Aiko'}, {'role': 'user', 'content': 'hi'}]
+2026-11-30 17:15:51.450 | WARNING  | src.open_llm_vtuber.agent.stateless_llm.openai_compatible_llm:chat_completion:136 - Daily quota exhausted for test; skipping retries.
+2026-11-30 17:15:51.452 | ERROR    | src.open_llm_vtuber.agent.stateless_llm.openai_compatible_llm:chat_completion:250 - Error calling the chat endpoint: Rate limit exceeded: <Response [429 Too Many Requests]>
+17:15:51 [INFO] Suppressed technical error before TTS: Error calling the chat endpoint: You exceeded your current quota, please check your plan and billing details. Quota exceeded for metric: generate_content_free_tier_requests, limit: 20, model: gemini-3
+17:15:51 [WARNING] Executing <Task pending name='Task-13' coro=<IsolatedAsyncioTestCase._asyncioLoopRunner() running at /Users/aldini/.local/share/uv/python/cpython-3.10-macos-x86_64-none/lib/python3.10/unittest/async_case.py:95> wait_for=<Future pending cb=[Task.task_wakeup()] created at /Users/aldini/.local/share/uv/python/cpython-3.10-macos-x86_64-none/lib/python3.10/asyncio/base_events.py:429> created at /Users/aldini/.local/share/uv/python/cpython-3.10-macos-x86_64-none/lib/python3.10/unittest/async_case.py:117> took 0.955 seconds
+ok
+test_transient_rate_limit_is_still_retried (test_llm_quota_failfast.QuotaFailFastTests) ... 2026-11-30 17:15:51.505 | INFO     | src.open_llm_vtuber.agent.stateless_llm.openai_compatible_llm:__init__:76 - Initialized AsyncLLM with the parameters: http://localhost:1/v1, test
+2026-11-30 17:15:51.506 | DEBUG    | src.open_llm_vtuber.agent.stateless_llm.openai_compatible_llm:chat_completion:116 - Messages: [{'role': 'system', 'content': 'be Aiko'}, {'role': 'user', 'content': 'hi'}]
+2026-11-30 17:15:51.506 | WARNING  | src.open_llm_vtuber.agent.stateless_llm.openai_compatible_llm:chat_completion:143 - Rate limit hit, retrying in 5s (attempt 1/4)
+2026-11-30 17:15:51.507 | WARNING  | src.open_llm_vtuber.agent.stateless_llm.openai_compatible_llm:chat_completion:143 - Rate limit hit, retrying in 10s (attempt 2/4)
+ok
+test_connect_during_broadcast_does_not_break_iteration (test_proxy_broadcast_race.ProxyBroadcastRaceTests) ... 2026-11-30 17:15:51.512 | DEBUG    | src.open_llm_vtuber.proxy_handler:broadcast_to_clients:279 - Broadcasting to clients (excluding None): {'type': 'audio', 'audio': '[Audio data, 1 bytes truncated]'}
+ok
+test_raw_error_is_replaced_by_one_fallback_then_silence (test_tts_manager_guard.TTSManagerGuardTests) ... 17:15:51 [INFO] Suppressed technical error before TTS: Error calling the chat endpoint: Rate limit exceeded. See the logs.
+2026-11-30 17:15:51.521 | DEBUG    | src.open_llm_vtuber.conversations.tts_manager:speak:79 - 🏃Queuing TTS task for: '''Hold on chat, I have way too many Chrome tabs open in my brain right now.''' (by Aiko)
+2026-11-30 17:15:51.525 | DEBUG    | src.open_llm_vtuber.conversations.tts_manager:_generate_audio:182 - 🏃Generating audio for '''Hold on chat, I have way too many Chrome tabs open in my brain right now.'''...
+2026-11-30 17:15:51.529 | DEBUG    | src.open_llm_vtuber.conversations.tts_manager:_process_tts:178 - Audio cache file cleaned.
+17:15:51 [INFO] Suppressed technical error before TTS: Error calling the chat endpoint: Rate limit exceeded. See the logs.
+ok
+test_kokoro_call_runs_off_the_event_loop (test_tts_nonblocking.NonBlockingTTSTests) ... 2026-11-30 17:15:51.650 | INFO     | src.open_llm_vtuber.tts.edge_tts:__init__:79 - TTS engine ready: provider=kokoro
+ok
+test_blush_is_distinct_from_joy (test_witch_blush.WitchBlushTests) ... ok
+test_blush_key_exists_and_is_valid_index (test_witch_blush.WitchBlushTests) ... ok
+test_blush_uses_heart_eyed_expression (test_witch_blush.WitchBlushTests) ... ok
+test_all_required_emotion_keys_exist (test_witch_expression_map.WitchExpressionMapTests) ... ok
+test_every_value_is_integer_index_of_existing_expression (test_witch_expression_map.WitchExpressionMapTests) ... ok
+test_neutral_stays_at_index_zero (test_witch_expression_map.WitchExpressionMapTests) ... ok
+test_no_two_different_strong_emotions_share_one_index (test_witch_expression_map.WitchExpressionMapTests) ... ok
+test_conf_selects_witch_model (test_witch_model_config.WitchModelConfigTests) ... ok
+test_witch_model_entry_has_an_existing_model_file (test_witch_model_config.WitchModelConfigTests) ... ok
+test_angry_param53_between_10_and_40 (test_witch_new_expressions.AngerFocusedTests) ... ok
+test_brow_down_param_brow_l_y_negative (test_witch_new_expressions.AngerFocusedTests) ... ok
+test_env_sets_calmer_kokoro_speed (test_witch_new_expressions.CalmSpeechTempoTests) ... ok
+test_kokoro_benchmark_studio_filter_keeps_silenceremove (test_witch_new_expressions.CalmSpeechTempoTests) ... ok
+test_kokoro_studio_filter_keeps_silenceremove (test_witch_new_expressions.CalmSpeechTempoTests) ... ok
+test_no_stale_1_08_kokoro_speed_defaults (test_witch_new_expressions.CalmSpeechTempoTests) ... ok
+test_emotion_map_points_at_new_expression_indices (test_witch_new_expressions.EmotionMapWiringTests) ... ok
+test_unaffected_emotions_keep_their_indices (test_witch_new_expressions.EmotionMapWiringTests) ... ok
+test_eyes_wide_files_open_both_eyes_within_range (test_witch_new_expressions.EyesWideTests) ... ok
+test_eyes_wide_joy_adds_heart_param60 (test_witch_new_expressions.EyesWideTests) ... ok
+test_eyes_wide_surprise_adds_star_param59 (test_witch_new_expressions.EyesWideTests) ... ok
+test_all_five_new_expression_files_exist (test_witch_new_expressions.NewExpressionFileTests) ... ok
+test_every_parameter_uses_add_blend (test_witch_new_expressions.NewExpressionFileTests) ... ok
+test_type_is_live2d_expression (test_witch_new_expressions.NewExpressionFileTests) ... ok
+test_all_five_registered_with_existing_files (test_witch_new_expressions.RegistrationTests) ... ok
+test_blink_and_lipsync_groups_untouched (test_witch_new_expressions.RegistrationTests) ... ok
+test_stock_expressions_unchanged_and_first (test_witch_new_expressions.RegistrationTests) ... ok
+test_brow_up_param_brow_l_y_positive (test_witch_new_expressions.SadSoftTests) ... ok
+test_negative_eye_open_values (test_witch_new_expressions.SadSoftTests) ... ok
+
+----------------------------------------------------------------------
+Ran 49 tests in 3.705s
+
+OK

@@ -97,3 +97,15 @@ cropped large and dynamic, saturated electric palette with halftone dots and sti
   `_offline_copy`, `_scrim`, `_vignette`) stays in the file as the offline fallback when
   `twitch_assets/raw/*_art.*` is missing. It is dead code on the happy path but keeps the build
   reproducible without a Gemini session.
+
+### Update (2026-12-01): profile picture rebuilt from three candidates
+
+- Three prompt variants generated into `twitch_assets/raw/`: `avatar_halo_art.jpg` (symmetrical rune
+  halo, face centred), `avatar_wink_art.jpg` (wink + peace sign, most personality), `avatar_tight_art.jpg`
+  (ultra-tight poster crop, chin cut, face fills the frame).
+- Compared at 96/64/32 px as circles. `tight` wins: it is the only one where the face still reads at
+  32 px. `wink` looks best large but turns to mush small, `halo` is clean but the hat dominates.
+- Winner copied over `raw/avatar_art.jpg`; `profile_avatar.png` is 800x800 RGB, 1074 KB.
+- Losers stay in `raw/` as documented alternates (`CANDIDATES` dict in `tools/gemini_safari.py`,
+  callable as `python tools/gemini_safari.py avatar_wink`). Swap = copy over `avatar_art.jpg` + rebuild.
+- Tests: 81/81 OK, `py_compile` OK.

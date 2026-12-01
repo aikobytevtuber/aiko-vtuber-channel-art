@@ -64,6 +64,34 @@ PROMPTS = {
     ),
 }
 
+# Candidate profile pictures, kept as alternates. The winner is copied to
+# twitch_assets/raw/avatar_art.jpg by hand so the build stays deterministic.
+CANDIDATES = {
+    "avatar_halo": (
+        "Square profile avatar illustration, head-and-shoulders close-up. " + CHARACTER
+        + " Her face fills most of the frame, perfectly centred, looking straight at the viewer with a cheeky "
+        "confident smirk and one eyebrow raised, a tiny fang showing, gold glasses catching a bright highlight. "
+        "Behind her head a glowing lavender rune circle acts as a halo, centred and symmetrical, over saturated "
+        "navy with fine halftone dots. Ice-blue rim light on the left, magenta rim light on the right, crisp "
+        "clean silhouette, uncluttered so she reads instantly at 32 pixels. One tiny white ghost peeking in "
+        "from the lower right corner." + STYLE
+    ),
+    "avatar_wink": (
+        "Square profile avatar illustration, dynamic three-quarter close-up. " + CHARACTER
+        + " Her hat is tilted, she winks at the viewer with a playful grin, hair sweeping across the frame, a "
+        "sparkle flickering between two fingers held up beside her face. Diagonal magenta-to-ice lighting, "
+        "stars and halftone dots in the background, strong contrast, face large and centred, clean silhouette "
+        "so she reads at 32 pixels." + STYLE
+    ),
+    "avatar_tight": (
+        "Square profile avatar illustration, ultra-tight poster crop. " + CHARACTER
+        + " Only her eyes, gold glasses and smirk are fully visible, framed by the dark brim of her hat across "
+        "the top, chin cut off by the bottom edge. Dramatic low-key lighting with a hard ice-blue rim light and "
+        "a magenta kicker. Minimal background: deep navy, one large lavender rune arc, a few sparkles. Extremely "
+        "high contrast, bold and graphic, reads at 32 pixels." + STYLE
+    ),
+}
+
 
 def run_js(code: str) -> str:
     JS_TMP.write_text(code)
@@ -187,5 +215,7 @@ def generate(name: str) -> Path:
 if __name__ == "__main__":
     target = sys.argv[1] if len(sys.argv) > 1 else "offline"
     if target not in PROMPTS:
-        raise SystemExit(f"unknown asset '{target}', choose from {list(PROMPTS)}")
+        if target not in CANDIDATES:
+            raise SystemExit(f"unknown asset '{target}', choose from {list(PROMPTS) + list(CANDIDATES)}")
+        PROMPTS[target] = CANDIDATES[target]
     generate(target)

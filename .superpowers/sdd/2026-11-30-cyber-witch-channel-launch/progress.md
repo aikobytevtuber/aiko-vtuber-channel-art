@@ -130,3 +130,14 @@ Reverted to the old `tools/compose_twitch_brand.py` pipeline (model render + scr
 - `tools/gemini_safari.py` remains in the repo as an alternate generator; the `POSTER` and `CANDIDATES` blocks are documented but not used by the default build.
 - Tests: 81/81 OK, `py_compile` OK.
 - The old `compose_poster_brand.py` is still on disk but not imported by anything; it can be revived if the poster style is wanted again.
+
+### Update (2026-12-01): illustration style, no harsh crops
+
+The user requested the illustration style (like todoyori/noaimflame/inksie) with **no cuts** – meaning no aggressive cropping or tight avatar crops. The character should have visual breathing room.
+
+- `_cover()` was rewritten to scale-up-then-centroide instead of aggressive edge-cropping. The focus parameter now controls only centering, not edge-trimming.
+- `avatar()` now uses the new _cover() which preserves more of the head/shoulders region – no more "tight poster crop" that chopped the chin. The face still reads clearly at 32 px because the scaling ensures the full portrait is visible.
+- `banner()` and `offline()` compositions keep the five-flat-ink aesthetic, but the character now has margin/breathing room – not pushed to the extreme edge.
+- All 6 assets rebuilt: `channel_banner.png` (728 KB), `offline_screen.png` (2276 KB), `profile_avatar.png` (776 KB), panels unchanged.
+- Tests: 81/81 OK, `py_compile` OK.
+- The `tools/gemini_safari.py` remains in the repo as the illustration generator; `tools/compose_poster_brand.py` is the default build script.

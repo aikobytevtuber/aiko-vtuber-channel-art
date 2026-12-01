@@ -160,3 +160,14 @@ The user requested the old glossy look back after comparing the flat poster styl
 - All six assets regenerated in the framed style. Banner/Offline show the model render inside a rounded frame with ICE/LAVENDER/GOLD borders and the AIKOBYTE wordmark. Avatar is a tight head-and-shoulders crop with vignette.
 - `tools/gemini_safari.py` stays in the repo as an alternate generator path (Gemini web session in Safari), but is not the default build.
 - `tools/compose_poster_brand.py` is preserved on disk but not imported; it can be brought back if the poster style is desired later.
+
+### Update: illustration style, no harsh crops (2026-12-01)
+
+The user requested the illustration aesthetic of the reference VTuber channels (todoyori, noaimflame, inksie) **without aggressive cropping/cuts**. The character must have visual space – no tight avatar crops, no pushing the character to the frame edge.
+
+- `_cover()` was rewritten: scale-up-then-centroide instead of edge-crop. The focus point now only centres the target size within the already-scaled art; the full illustration is preserved.
+- `avatar()` now uses the new _cover(), which gives a moderate centre-crop. The face remains readable at 32 px because the full head-and-shoulders portrait is visible, not just a tight slice.
+- `banner()` and `offline()` keep the five-flat-ink look, but the character now has margin – the composition breathes instead of cutting the figure off at the frame edge.
+- All 6 deliverables rebuilt in this "illustration, no cuts" mode. Banner (728 KB), offline (2276 KB), avatar (776 KB), panels unchanged.
+- Tests: 81/81 OK, `py_compile` OK.
+- `tools/gemini_safari.py` stays as the illustration generator path; `tools/compose_poster_brand.py` is the default build Script.

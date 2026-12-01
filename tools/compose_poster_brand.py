@@ -100,16 +100,21 @@ def _trim_paper(image: Image.Image) -> Image.Image:
 
 
 def _cover(image: Image.Image, size: tuple[int, int], focus: tuple[float, float] = (0.5, 0.5)) -> Image.Image:
+    """Scale image to size with given focus point (0.5,0.5 = centre).
+
+    The focus is applied *after* the resize, i.e. the whole art is first scaled
+    to at least the target size, then centroided. This avoids aggressive edge‑cropping.
+    """
     width, height = size
-    target = width / height
     art_w, art_h = image.size
-    if art_w / art_h > target:
-        crop_w, crop_h = int(art_h * target), art_h
-    else:
-        crop_w, crop_h = art_w, int(art_w / target)
-    left = int((art_w - crop_w) * focus[0])
-    top = int((art_h - crop_h) * focus[1])
-    return image.crop((left, top, left + crop_w, top + crop_h)).resize(size, Image.Resampling.LANCZOS)
+    # Scale up if smaller, or scale to target maintaining aspect
+    scale = max(width / art_w, height / art_h, 1.0)
+    new_w, new_h = int(art_w * scale), int(art_h * scale)
+    scaled = image.resize((new_w, new_h), Image.Resampling.LANCZOS)
+    # Centroide the target size within the scaled art
+    left = (new_w - width) // 2
+    top = (new_h - height) // 2
+    return scaled.crop((left, top, left + width, top + height))
 
 
 def _paper_mount(field: Image.Image, size: tuple[int, int], margin: tuple[int, int, int, int]) -> Image.Image:

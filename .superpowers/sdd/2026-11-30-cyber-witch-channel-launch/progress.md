@@ -55,3 +55,12 @@
 - Task 3: complete (commits ac99726..51e7a41, tests: .venv/bin/python -m unittest discover -s tests -v → OK)
 - Task 4: complete (commits 51e7a41..0f8e718, tests: .venv/bin/python -m unittest discover -s tests -v → OK)
 - Task 5: partial (avatar+text settings done; banner/offline/panels blocked by Twitch upload UI automation; see "Blocked / remaining")
+
+## Channel art upgrade (2026-12-01)
+
+- Replaced the texture-atlas placeholder art with compositions built from a clean crop of the live model render (`twitch_assets/source/aiko_reference.png`).
+- New `tools/compose_twitch_brand.py`: night-sky scene (nebula, bokeh, starfield, rune rings), palette grade, framed character panel with rim glow, letter-spaced typography, exact Twitch sizes, asserts dimensions before writing.
+- Assets regenerated: `channel_banner.png` 1200x480, `offline_screen.png` 1920x1080, `profile_avatar.png` 800x800, three 320x100 panels. Previous files kept in `twitch_assets/legacy/`.
+- Guard: `tests/test_channel_art.py` (dimensions, <10 MB, RGB, reference present) - 4/4 OK; `py_compile` OK.
+- Ruling (high): Gemini image generation was the approved approach but is unavailable on this machine right now. `opencode/grok-imagine-image-2.0` returns "Invalid credential"; every Google image model (`gemini-3-pro-image`, `gemini-3.1-flash-image`, `gemini-2.5-flash-image`, `gemini-3.1-flash-lite-image`) returns HTTP 429 with `free_tier_requests limit: 0`, i.e. image models need billing on this API key. `tools/gemini_twitch_art.py` is written and ready to re-run the moment a working credential exists (`--force` to overwrite).
+- Ruling (low, deviation): panels are composed from the shared astral texture instead of separate generations, and the offline screen places Aiko right-of-centre with the text block on the left - both were "left to the builder" in the design.

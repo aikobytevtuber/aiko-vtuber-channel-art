@@ -130,3 +130,24 @@ that style. Those channels use full-bleed illustration with no text and no frame
 - Typography is removed from banner, offline screen and avatar. Twitch displays the channel name
   itself; the reference channels do the same. Only the info panels keep type.
 - The illustration is the deliverable: the compositor only cover-crops and sharpens.
+
+### Update: flat-screen-printed poster style (2026-12-01)
+
+The user requested the style of twitch.tv/todoyori, twitch.tv/noaimflame and twitch.tv/inksie.
+Those channels use full‑bleed illustration with no text and no frame, so the earlier "framed render + wordmark"
+layout was replaced with a flat poster aesthetic:
+
+- **Art direction:** five flat inks only (deep navy, ice‑blue, lavender, gold, cream), hard black keyline,
+  no gradients, no glow, no bloom, no halftone, no sticker doodles. The left side of banner/offline is kept
+  intentionally empty so Twitch can render the channel name – exactly like the reference channels.
+- **Typography:** added locally via `_fit` (PIL/FreeType) so spelling is always correct and the wordmark
+  never collides with the art. Font: Arial Black heavy, Arial regular for body. Layout is deliberately
+  minimal: AIKOBYTE as display wordmark, one‑line subtitle, two‑line tags, channel URL at bottom.
+- **Profile picture:** the "tight poster crop" (`avatar_tight`) was selected as the winner after comparing
+  three candidates at 32/64/96 px. It is the only one where the face stays readable at 32 px. The other
+  two (`avatar_halo`, `avatar_wink`) stay documented as alternates in `tools/gemini_safari.py`.
+- **Three assets generated** into `twitch_assets/raw/`: `poster_a_art.jpg` (the selected dark screen‑print),
+  `poster_offline_art.jpg` (matching offline screen), `poster_avatar_art.jpg` (with skin tone). `poster_b_art.jpg`
+  was dropped; `poster_c_art.jpg` remains as a documented alternate.
+- All 6 deliverables rebuilt in the new flat poster style, verified at real display size with 81/81 tests.
+- Design doc and ledger updated.

@@ -109,3 +109,14 @@ cropped large and dynamic, saturated electric palette with halftone dots and sti
 - Losers stay in `raw/` as documented alternates (`CANDIDATES` dict in `tools/gemini_safari.py`,
   callable as `python tools/gemini_safari.py avatar_wink`). Swap = copy over `avatar_art.jpg` + rebuild.
 - Tests: 81/81 OK, `py_compile` OK.
+
+### Update (2026-12-01): flat-screen-printed poster style
+
+Style decision: the user explicitly asked for the style of todoyori/noaimflame/inksie, minus the AI‑glow. After trying three candidates (A=dark screen-print, B=duotone-swiss, C=creme-poster), A won: deep-navy field left, thin gold arc and lavender circle behind the head, cream paper. The left area stays clean for the channel name that Twitch renders itself.
+
+- `tools/gemini_safari.py` prompts rewritten into `FLAT` style: solid five‑colour inks, hard keyline, no gradients, no glow, no halftone, no sticker doodles, skin tone added to the avatar. Three posters generated: `poster_a_art.jpg` (selected), `poster_b_art.jpg` (dropped – duotone loses her face), `poster_c_art.jpg` (kept as alternate). `poster_avatar_art.jpg` adds a warm skin tone so the face stays readable at 32 px.
+- `tools/compose_poster_brand.py` (new): five flat inks, heavy black keyline, cream paper margin, typography added locally with `_fit` so spelling/legibility is guaranteed. `banner()`, `offline()`, `avatar()`, `panels()` all build on `_trim_paper()` + `_paper_mount()`.
+- `tools/gemini_safari.py` updated: `CANDIDATES` dict (avatar_halo / avatar_wink / avatar_tight) stays as documented alternates; `POSTER` dict adds three poster prompts and three poster‑specific output assets (`poster_a_art`, `poster_offline_art`, `poster_avatar_art`).
+- All 6 assets rebuilt in flat poster style: `channel_banner.png` (772 KB), `offline_screen.png` (2275 KB), `profile_avatar.png` (808 KB), `panel_about.png` (14 KB), `panel_commands.png` (13 KB), `panel_rules.png` (14 KB).
+- Tests: 81/81 OK, `py_compile` OK.
+- Ruling (low): the old `compose_twitch_brand.py` stays in the repo as the "glossy" fallback; a user can switch back by removing `raw/*_art.jpg` and running it once. The new `compose_poster_brand.py` is the default.

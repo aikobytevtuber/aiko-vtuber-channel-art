@@ -92,6 +92,57 @@ CANDIDATES = {
     ),
 }
 
+# Flat screen-printed poster direction: the anti-"AI anime" look. Solid inks,
+# no gradients, no glow, no halftone, no sticker doodles.
+FLAT = (
+    " Flat graphic poster illustration, screen-printed look. Solid flat colour areas only, at most five "
+    "colours, no gradients, no soft shading, no glow, no bloom, no lens flare, no sparkles, no halftone dots, "
+    "no bokeh, no lens blur. Two-tone cel shading with hard edges and one single flat white highlight shape. "
+    "Heavy confident black keyline around the figure, bold geometric background shapes, generous negative "
+    "space, slightly imperfect ink registration and fine paper grain like a real silkscreen print. Composed "
+    "like a designed poster, not a rendered painting. Absolutely no text, no letters, no numbers, no logo, "
+    "no signature, no watermark."
+)
+
+POSTER = {
+    "poster_a": (
+        "Wide 21:9 channel banner, flat screen-printed poster. " + CHARACTER
+        + " Bust shot pushed into the right third and cropped by the frame edge, one hand adjusting her glasses, "
+        "deadpan confident stare straight at the camera. Left two thirds: one large flat deep-navy field with "
+        "only two bold geometric shapes, a lavender circle behind her head and a thin gold arc. Five flat "
+        "colours total: deep navy, ice blue, lavender, gold, off-white paper." + FLAT
+    ),
+    "poster_b": (
+        "Wide 21:9 channel banner, flat Swiss-style graphic poster. " + CHARACTER
+        + " Duotone figure rendered in two flat inks only, ice blue and deep navy, cropped dramatically from the "
+        "shoulders up, placed off-centre to the right. Background: flat colour blocks in off-white, lavender and "
+        "navy with one large navy circle. No outlines, no shading beyond the two inks. Bold, editorial, lots of "
+        "empty space on the left." + FLAT
+    ),
+    "poster_c": (
+        "Wide 21:9 channel banner, bold flat poster. " + CHARACTER
+        + " Bust shot filling the right half, thick uniform black outline, a flat offset drop shadow behind her "
+        "in solid lavender, cheeky grin, one hand raised. Background: flat cream field with big solid geometric "
+        "shapes, a navy quarter circle in the corner, a gold ring, two simple four-point stars drawn as flat "
+        "shapes. Five colours total." + FLAT
+    ),
+    "poster_offline": (
+        "Wide 16:9 offline screen, flat screen-printed poster. " + CHARACTER
+        + " Full figure standing on the right third, cropped by the frame edge, calm confident pose, one hand on "
+        "her hip, looking at the camera. Left half: one large flat deep-navy field, kept almost empty, with only "
+        "a thin gold arc and a lavender circle behind her. Five flat colours: deep navy, ice blue, lavender, "
+        "gold, off-white paper." + FLAT
+    ),
+    "poster_avatar": (
+        "Square profile avatar, flat screen-printed poster, edge to edge with no border. " + CHARACTER
+        + " Tight head-and-shoulders crop, face centred and large, confident smirk with one eyebrow slightly "
+        "raised, looking straight at the camera, gold glasses, the dark brim of her hat across the top. Behind "
+        "her head one flat lavender circle and a thin gold arc on a deep-navy field, nothing else. Six flat "
+        "colours: deep navy, pale warm peach skin, ice blue hair, lavender, gold, cream. No white paper skin - "
+        "the face must have a real skin tone. Heavy black keyline, reads clearly at 32 pixels." + FLAT
+    ),
+}
+
 
 def run_js(code: str) -> str:
     JS_TMP.write_text(code)
@@ -215,7 +266,8 @@ def generate(name: str) -> Path:
 if __name__ == "__main__":
     target = sys.argv[1] if len(sys.argv) > 1 else "offline"
     if target not in PROMPTS:
-        if target not in CANDIDATES:
-            raise SystemExit(f"unknown asset '{target}', choose from {list(PROMPTS) + list(CANDIDATES)}")
-        PROMPTS[target] = CANDIDATES[target]
+        pool = {**CANDIDATES, **POSTER}
+        if target not in pool:
+            raise SystemExit(f"unknown asset '{target}', choose from {list(PROMPTS) + list(pool)}")
+        PROMPTS[target] = pool[target]
     generate(target)

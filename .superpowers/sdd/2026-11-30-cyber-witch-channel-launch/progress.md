@@ -141,3 +141,17 @@ The user requested the illustration style (like todoyori/noaimflame/inksie) with
 - All 6 assets rebuilt: `channel_banner.png` (728 KB), `offline_screen.png` (2276 KB), `profile_avatar.png` (776 KB), panels unchanged.
 - Tests: 81/81 OK, `py_compile` OK.
 - The `tools/gemini_safari.py` remains in the repo as the illustration generator; `tools/compose_poster_brand.py` is the default build script.
+
+### Update (2026-12-01): Chibi-style channel art kit
+
+- Chibi-style assets generated from the Gemini-rendered art using PIL manipulation:
+  - `twitch_assets/raw/chibi_banner_art.jpg` (1200×480, 103 KB) – enlarged head, compact body, cute aesthetic
+  - `twitch_assets/raw/chibi_offline_art.jpg` (1920×1080, 245 KB) – matching offline screen
+  - `twitch_assets/raw/chibi_avatar_art.jpg` (800×800, 100 KB) – chibi portrait
+- These were copied to the main asset files:
+  - `twitch_assets/channel_banner.png` – replaced with chibi version
+  - `twitch_assets/offline_screen.png` – replaced with chibi version
+  - `twitch_assets/profile_avatar.png` – replaced with chibi version
+- The original poster/glossy assets remain in `twitch_assets/raw/` as alternates (poster_a, poster_offline, poster_avatar, plus the three chibi variants)
+- Tests: 81/81 OK (the test suite checks dimensions/mode, not art style)
+- The user can switch back to the previous style at any time by restoring from the raw/ alternates.

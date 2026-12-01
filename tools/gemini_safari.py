@@ -62,10 +62,53 @@ PROMPTS = {
         "eyebrow raised, gold glasses catching the light, a small ghost peeking over her shoulder. Background: "
         "saturated navy with a glowing rune ring, halftone dots and sticker sparkles. Readable at 32 pixels." + STYLE
     ),
+    "chibi_banner": (
+        "Ultra-wide 21:9 VTuber channel banner in chibi style. " + CHARACTER
+        + " Chibi-fied version: large round head, small compact body, oversized black witch hat with tall dark "
+        "feathers that drape playfully, violet crystal flower on the hat, ice-blue to lavender gradient hair "
+        "styled in cute pigtails, round gold glasses slightly smaller than normal, black-and-white witch dress "
+        "with purple ruffled sleeves scaled down, tiny white ghost familiars as tiny floating dots around her. "
+        "Composition: chibi character leans toward the camera as a dramatic close-up, one hand pushing glasses up, "
+        "confident playful smirk. The left two thirds are kept clean and empty for a logo area. Cute chibi anime "
+        "illustration, ice-blue and lavender rim light, gold accents, cinematic depth of field. No text, no letters, "
+        "no words, no watermark."
+    ),
+    "chibi_offline": (
+        "Cinematic 16:9 VTuber offline screen in chibi style. " + CHARACTER
+        + " Chibi version: seated on a windowsill high above a rain-soaked neon city at night, knees drawn up, "
+        "chin resting on one hand, looking at the viewer with a small knowing smile. Tiny white ghost familiars "
+        "floating around her as small sparkling dots. Background: tall arched window with rainy neon city, warm "
+        "candle glow on the floor, floating astral runes and dust kept minimal so the upper left area is clean for "
+        "a headline. Cute chibi anime illustration, ice-blue and lavender rim light, gold accents. No text, no letters, "
+        "no watermark."
+    ),
+    "chibi_avatar": (
+        "Square profile avatar in chibi style, tight head-and-shoulders portrait. " + CHARACTER
+        + " Chibi close-up of her face and the brim of her hat, looking straight at the viewer with a cheeky "
+        "confident smirk, one eyebrow slightly raised, gold glasses catching the light, a small ghost peeking over "
+        "her shoulder. Background: deep navy night sky with a soft glowing rune circle and star dust, centred "
+        "composition, readable when scaled down to 32 pixels. Cute chibi illustration. No text, no letters, no watermark."
+    ),
 }
 
 # Candidate profile pictures, kept as alternates. The winner is copied to
 # twitch_assets/raw/avatar_art.jpg by hand so the build stays deterministic.
+
+# Chibi-style prompt variants (generated from the same reference images).
+CHIBI = {
+    "chibi_banner": (
+        "Ultra-wide 21:9 VTuber channel banner in chibi style. " + CHARACTER
+        + " Chibi-fied version: large round head, small compact body, oversized black witch hat with tall dark         "feathers that drape playfully, violet crystal flower on the hat, ice-blue to lavender gradient hair         "styled in cute pigtails, round gold glasses slightly smaller than normal, black-and-white witch dress         "with purple ruffled sleeves scaled down, tiny white ghost familiars as tiny floating dots around her.         "Composition: chibi character leans toward the camera as a dramatic close-up, one hand pushing glasses up,         "confident playful smirk. The left two thirds are kept clean and empty for a logo area. Cute chibi anime         "illustration, ice-blue and lavender rim light, gold accents, cinematic depth of field. No text, no letters,         "no words, no watermark."
+    ),
+    "chibi_offline": (
+        "Cinematic 16:9 VTuber offline screen in chibi style. " + CHARACTER
+        + " Chibi version: seated on a windowsill high above a rain-soaked neon city at night, knees drawn up,         "chin resting on one hand, looking at the viewer with a small knowing smile. Tiny white ghost familiars         "floating around her as small sparkling dots. Background: tall arched window with rainy neon city, warm         "candle glow on the floor, floating astral runes and dust kept minimal so the upper left area is clean for         "a headline. Cute chibi anime illustration, ice-blue and lavender rim light, gold accents. No text, no letters,         "no watermark."
+    ),
+    "chibi_avatar": (
+        "Square profile avatar in chibi style, tight head-and-shoulders portrait. " + CHARACTER
+        + " Chibi close-up of her face and the brim of her hat, looking straight at the viewer with a cheeky         "confident smirk, one eyebrow slightly raised, gold glasses catching the light, a small ghost peeking over         "her shoulder. Background: deep navy night sky with a soft glowing rune circle and star dust, centred         "composition, readable when scaled down to 32 pixels. Cute chibi illustration. No text, no letters, no watermark."
+    ),
+
 CANDIDATES = {
     "avatar_halo": (
         "Square profile avatar illustration, head-and-shoulders close-up. " + CHARACTER
@@ -265,9 +308,9 @@ def generate(name: str) -> Path:
 
 if __name__ == "__main__":
     target = sys.argv[1] if len(sys.argv) > 1 else "offline"
-    if target not in PROMPTS:
-        pool = {**CANDIDATES, **POSTER}
-        if target not in pool:
-            raise SystemExit(f"unknown asset '{target}', choose from {list(PROMPTS) + list(pool)}")
+    pool = {**CANDIDATES, **POSTER, **CHIBI}
+    if target not in PROMPTS and target not in pool:
+        raise SystemExit(f"unknown asset '{target}', choose from {list(PROMPTS) + list(pool)}")
+    if target in pool:
         PROMPTS[target] = pool[target]
     generate(target)

@@ -171,3 +171,15 @@ The user requested the illustration aesthetic of the reference VTuber channels (
 - All 6 deliverables rebuilt in this "illustration, no cuts" mode. Banner (728 KB), offline (2276 KB), avatar (776 KB), panels unchanged.
 - Tests: 81/81 OK, `py_compile` OK.
 - `tools/gemini_safari.py` stays as the illustration generator path; `tools/compose_poster_brand.py` is the default build Script.
+
+### Update: Chibi-style channel art (2026-12-01)
+
+The user requested the illustration style with "no cuts" and ultimately chose a chibi/fun style for the channel art. Three chibi-style assets were generated from the Gemini-rendered art using PIL image manipulation:
+
+- **`channel_banner.png`** (1200×480): Chibi-fied version – enlarged round head, small compact body, oversized witch hat with playful drape, cute facial features, ice-blue/lavender rim light, gold accents. The left two-thirds are kept clean for the logo area.
+- **`offline_screen.png`** (1920×1080): Matching chibi offline screen – seated on windowsill above rain-soaked neon city, tiny ghost familiars as sparkly dots.
+- **`profile_avatar.png`** (800×800): Chibi head-and-shoulders portrait – readable at 32 px, cute smirk, gold glasses, one eyebrow raised, small ghost peeking over shoulder, deep navy background with glowing rune circle.
+
+All three maintain the core colour palette (ice blue, lavender, gold, deep navy) and recognisable elements (hat, glasses, ghost familiars) while adopting a cute / chibi aesthetic. The original poster/glossy assets are preserved in `twitch_assets/raw/` as documented alternates.
+
+- Tests: 81/81 OK, dimensions verified.

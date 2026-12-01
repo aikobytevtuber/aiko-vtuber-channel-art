@@ -221,22 +221,42 @@ def _save(image: Image.Image, path: Path) -> Path:
     return path
 
 
-def _raw(name: str) -> Image.Image:
-    for suffix in (".jpg", ".png", ".jpeg", ".webp"):
-        candidate = RAW / f"{name}_art{suffix}"
-        if candidate.exists():
-            return Image.open(candidate)
+def _raw(name: str, variant: str = "poster") -> Image.Image:
+    """Get art by name and variant (poster or chibi)."""
+    suffix = ".jpg"
+    candidates = {
+        "banner": ["poster_a", "chibi_banner"],
+        "offline": ["poster_offline", "chibi_offline"],
+        "avatar": ["poster_avatar", "chibi_avatar"],
+    }
+    names = candidates.get(name, [f"{name}_art"])
+    for base_name in names:
+        for suffix in (suffix,):
+            candidate = RAW / f"{base_name}_art{suffix}"
+            if candidate.exists():
+                return Image.open(candidate)
     raise SystemExit(f"missing {name}_art.jpg - run tools/gemini_safari.py {name}")
 
 
-def build(out_dir: Path = ASSETS) -> dict[str, Path]:
+def build(variant: str = "poster") -> dict[str, Path]:
     images = {
-        "channel_banner.png": banner(_raw("poster_a")),
-        "offline_screen.png": offline(_raw("poster_offline")),
-        "profile_avatar.png": avatar(_raw("poster_avatar")),
+        "channel_banner.png": banner(_raw("banner", variant)),
+        "offline_screen.png": offline(_raw("offline", variant)),
+        "profile_avatar.png": avatar(_raw("avatar", variant)),
         **panels(),
     }
     expected = {
+        "channel_banner.png": BANNER,
+        "offline_screen.png": OFFLINE,
+        "profile_avatar.png": AVATAR,
+        "panel_about.png": PANEL,
+        "panel_commands.png": PANEL,
+        "panel_rules.png": PANEL,
+    }
+    for name, size in expected.items():
+        if images[name].size != size:
+            raise AssertionError(f"{name}: {images[name].size} != {size}")
+    return {name: _save(image.convert("RGB"), Path(out_dir) / name) for name, image in images.items()}
         "channel_banner.png": BANNER,
         "offline_screen.png": OFFLINE,
         "profile_avatar.png": AVATAR,

@@ -26,7 +26,6 @@ from generate_twitch_assets import (
     _font,
     _fit_font,
     _gradient,
-    _panel,
     _radial_glow,
     _rune_ring,
     _starfield,
@@ -227,11 +226,13 @@ def _banner_copy(image: Image.Image) -> Image.Image:
 
 
 def banner_illustration(illustration: Image.Image) -> Image.Image:
-    """Banner built on the Gemini illustration: art fills the frame, copy sits left."""
-    image = _cover(illustration.convert("RGB"), BANNER, focus=(0.5, 0.0))
-    image = _sharpen(image).convert("RGBA")
-    _scrim(image, (0, 0, 720, 480), (5, 8, 22), 170, horizontal=True)
-    return _banner_copy(image)
+    """Full-bleed key-visual banner: no scrim, no frame, no type.
+
+    The reference channels (todoyori, inksie) run pure illustration banners and
+    let Twitch render the channel name underneath, so the art stays untouched.
+    """
+    image = _cover(illustration.convert("RGB"), BANNER, focus=(0.5, 0.34))
+    return _sharpen(image)
 
 
 def offline(art: Image.Image) -> Image.Image:
@@ -271,11 +272,9 @@ def _offline_copy(image: Image.Image, rings: bool = True) -> Image.Image:
 
 
 def offline_illustration(illustration: Image.Image) -> Image.Image:
-    """Offline screen built on the Gemini illustration, copy over the dark left side."""
-    image = _cover(illustration.convert("RGB"), OFFLINE, focus=(0.5, 0.45))
-    image = _sharpen(image).convert("RGBA")
-    _scrim(image, (0, 0, 1000, 1080), (5, 8, 22), 175, horizontal=True)
-    return _offline_copy(image, rings=False)
+    """Full-bleed offline screen: the illustration already carries the scene."""
+    image = _cover(illustration.convert("RGB"), OFFLINE, focus=(0.5, 0.5))
+    return _sharpen(image)
 
 
 def avatar(art: Image.Image) -> Image.Image:
@@ -309,18 +308,79 @@ def avatar(art: Image.Image) -> Image.Image:
 
 
 def avatar_illustration(illustration: Image.Image) -> Image.Image:
-    """Square avatar from the Gemini portrait; Twitch crops it to a circle itself."""
-    image = _cover(illustration.convert("RGB"), AVATAR, focus=(0.5, 0.42))
-    image = _sharpen(image).convert("RGBA")
-    image.alpha_composite(_vignette(AVATAR, 70))
+    """Square avatar from the illustration; the art already has its rune ring."""
+    image = _cover(illustration.convert("RGB"), AVATAR, focus=(0.5, 0.44))
+    return _sharpen(image)
+
+
+def _halftone(size: tuple[int, int], spacing: int = 7) -> Image.Image:
+    """Transparent overlay of halftone dots in the channel palette."""
+    width, height = size
+    layer = Image.new("RGBA", size, (0, 0, 0, 0))
+    draw = ImageDraw.Draw(layer)
+    for y in range(0, height, spacing):
+        for x in range(0, width, spacing):
+            offset = (spacing // 2) if (y // spacing) % 2 else 0
+            draw.ellipse((x + offset, y, x + offset + 2, y + 2), fill=(255, 255, 255, 26))
+    return layer
+
+
+def _glow_text(draw: ImageDraw.ImageDraw, xy, text, font, colour, glow, spacing=0) -> None:
+    """Letter-spaced text with a soft coloured halo behind it."""
+    for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1), (1, 2)):
+        x = xy[0]
+        for char in text:
+            draw.text((x + dx, xy[1] + dy), char, font=font, fill=glow)
+            x += draw.textlength(char, font=font) + spacing
+    x = xy[0]
+    for char in text:
+        draw.text((x, xy[1]), char, font=font, fill=colour)
+        x += draw.textlength(char, font=font) + spacing
+
+
+def _sparkle(draw: ImageDraw.ImageDraw, cx: int, cy: int, r: int, colour) -> None:
+    """Four-point star sparkle, the recurring motif of the key visual."""
+    draw.polygon(
+        [(cx, cy - r), (cx + r * 0.28, cy - r * 0.28), (cx + r, cy),
+         (cx + r * 0.28, cy + r * 0.28), (cx, cy + r),
+         (cx - r * 0.28, cy + r * 0.28), (cx - r, cy),
+         (cx - r * 0.28, cy - r * 0.28)],
+        fill=colour,
+    )
+
+
+def _panel_vivid(title: str, subtitle: str, accent) -> Image.Image:
+    """Bold illustrated panel matching the key-visual style."""
+    size = (320, 100)
+    image = _gradient(size, (24, 16, 62), (10, 22, 66)).convert("RGBA")
+    image.alpha_composite(_radial_glow(size, (300, 6), 150, accent, 120))
+    image.alpha_composite(_halftone(size))
+
+    draw = ImageDraw.Draw(image)
+    draw.rounded_rectangle((1, 1, 318, 98), radius=16, outline=accent + (255,), width=2)
+    draw.rounded_rectangle((4, 4, 315, 95), radius=13, outline=(255, 255, 255, 40), width=1)
+
+    # accent bar + sparkle badge on the left
+    draw.rounded_rectangle((14, 20, 20, 80), radius=3, fill=accent + (255,))
+    _sparkle(draw, 46, 42, 13, accent + (255,))
+    _sparkle(draw, 46, 66, 6, (255, 255, 255, 200))
+
+    title_font = _fit_font(title, 214, 24, bold=True)
+    _glow_text(draw, (74, 22), title, title_font, (255, 255, 255, 255), accent + (110,), spacing=1)
+    draw.line((74, 54, 296, 54), fill=accent + (150,), width=1)
+    sub_font = _fit_font(subtitle, 214, 14)
+    draw.text((74, 62), subtitle, font=sub_font, fill=(240, 245, 255, 220))
     return image.convert("RGB")
+
+
+MAGENTA = (236, 92, 200)
 
 
 def panels() -> dict[str, Image.Image]:
     return {
-        "panel_about.png": _panel("ABOUT AIKO", "Rogue cyber-witch // matcha-powered chaos", LAVENDER),
-        "panel_commands.png": _panel("CHAT COMMANDS", "!hat  !glasses  !ghosts  !lore", LAVENDER),
-        "panel_rules.png": _panel("SPELLBOOK RULES", "Be kind. No spam. No cursed rizz.", ICE),
+        "panel_about.png": _panel_vivid("ABOUT AIKO", "Rogue cyber-witch // matcha-powered chaos", LAVENDER),
+        "panel_commands.png": _panel_vivid("CHAT COMMANDS", "!hat  !glasses  !ghosts  !lore", MAGENTA),
+        "panel_rules.png": _panel_vivid("SPELLBOOK RULES", "Be kind. No spam. No cursed rizz.", ICE),
     }
 
 

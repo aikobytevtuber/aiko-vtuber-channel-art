@@ -74,3 +74,26 @@
 - Result: banner/offline/avatar are full-bleed painterly anime illustrations of the actual character; panels unchanged.
 - Tests: 81/81 OK, `py_compile` OK.
 - Ruling (low): the Safari route needs the tab to stay awake - a backgrounded Gemini tab reports `about:blank` to AppleScript until it is activated. The script activates Safari and the tab first.
+
+### Update (2026-12-01): restyle to the reference-VTuber key-visual look
+
+Reference channels supplied by the user: twitch.tv/todoyori, twitch.tv/noaimflame, twitch.tv/inksie.
+Their banners/offline screens are full-bleed illustration, zero text, zero frame, character
+cropped large and dynamic, saturated electric palette with halftone dots and sticker doodles.
+
+- `tools/gemini_safari.py` prompts rewritten to that language (`STYLE` block: thick lineart, cel
+  shading, halftone, sticker doodles, diagonal crop, no text/logo/watermark). All three assets
+  regenerated: `raw/banner_art.jpg` 1584x672, `raw/offline_art.jpg` 1376x768, `raw/avatar_art.jpg` 1024x1024.
+- `compose_twitch_brand.py`: `banner_illustration` / `offline_illustration` / `avatar_illustration`
+  are now pure cover-crop + unsharp mask - no scrim, no wordmark, no vignette, no rune overlay,
+  because the illustrations carry the whole composition. Twitch renders the channel name itself,
+  exactly like the reference channels.
+- Panels restyled to match (`_panel_vivid`: violet gradient, halftone, sparkle badge, white
+  letter-spaced title with coloured halo, magenta/ice/lavender accents).
+- Verified at real display size with a contact sheet: 1200x480 full, a 800px-wide centre crop
+  (Twitch's narrow layout), the avatar at 96 px and as a 64 px circle - face stays readable.
+- Tests: 81/81 OK, `py_compile` OK.
+- Ruling (medium): the framed-screenshot compositor (`banner`, `offline`, `avatar`, `_banner_copy`,
+  `_offline_copy`, `_scrim`, `_vignette`) stays in the file as the offline fallback when
+  `twitch_assets/raw/*_art.*` is missing. It is dead code on the happy path but keeps the build
+  reproducible without a Gemini session.

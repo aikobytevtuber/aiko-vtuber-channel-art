@@ -117,3 +117,16 @@ illustrations are produced by the already signed-in Gemini web session in Safari
 `tools/gemini_safari.py` automates chat -> attach reference -> prompt -> wait ->
 download. `tools/compose_twitch_brand.py` prefers `twitch_assets/raw/*_art.*` and
 falls back to the framed model render, so both paths stay reproducible.
+
+### Update: reference-VTuber key-visual restyle
+
+The user pointed at twitch.tv/todoyori, twitch.tv/noaimflame and twitch.tv/inksie and asked for
+that style. Those channels use full-bleed illustration with no text and no frame, so the earlier
+"framed render + wordmark" layout was dropped:
+
+- Art direction: thick lineart, cel shading with soft gradients, glossy highlights, halftone dot
+  texture, sticker doodles (stars, hearts, ghosts), saturated ice-blue / lavender / magenta / gold
+  over deep navy, dramatic diagonal crop.
+- Typography is removed from banner, offline screen and avatar. Twitch displays the channel name
+  itself; the reference channels do the same. Only the info panels keep type.
+- The illustration is the deliverable: the compositor only cover-crops and sharpens.

@@ -29,37 +29,38 @@ DOWNLOADS = Path.home() / "Downloads"
 JS_TMP = Path("/tmp/aiko_safari_js.js")
 
 CHARACTER = (
-    "Using the attached image as the character reference, draw this character: Aiko, a cyber-witch with an "
-    "oversized black witch hat with tall dark feathers and a violet crystal flower, long ice-blue to lavender "
-    "gradient hair, round gold glasses, a black-and-white witch dress with purple ruffled sleeves and gold "
-    "trim, and small white ghost familiars."
+    "The character is Aiko, from the attached reference: a cyber-witch with an oversized black witch hat with "
+    "tall dark feathers and a violet crystal flower, long ice-blue to lavender gradient hair, round gold glasses, "
+    "a black-and-white witch dress with purple ruffled sleeves and gold trim, and tiny white ghost familiars."
+)
+
+STYLE = (
+    " Bold modern VTuber key-visual illustration, full-bleed, edge to edge, no border, no frame. Saturated "
+    "high-contrast colours: electric ice-blue, lavender, magenta and gold over deep navy. Thick clean lineart, "
+    "cel shading with soft gradients, glossy highlights, glowing rim light, sparkles and drifting particles, "
+    "subtle halftone dot texture and small sticker-like doodles (stars, hearts, tiny ghosts) floating around. "
+    "Dynamic diagonal composition, cropped dramatically so the character fills the frame, confident cheeky "
+    "attitude, looking at the viewer. Absolutely no text, no letters, no words, no logo, no watermark."
 )
 
 PROMPTS = {
     "banner": (
-        CHARACTER
-        + " Wide cinematic anime illustration for a channel banner, 21:9. She stands in the right third of the "
-        "frame as a three-quarter bust shot, looking at the viewer with a confident playful smirk, one hand "
-        "adjusting her glasses. The left two thirds are dark night sky with faint glowing runes, stars and soft "
-        "bokeh, kept clean and empty for a logo. Painterly anime illustration, ice-blue and lavender rim light, "
-        "gold accents, cinematic depth of field. No text, no letters, no watermark."
+        "Ultra-wide 21:9 VTuber channel banner illustration. " + CHARACTER
+        + " She leans in toward the camera as a dramatic cropped close-up, one hand pushing her gold glasses up, "
+        "cheeky confident grin, the brim of her hat cutting across the top corner, hair sweeping across the "
+        "frame, tiny ghost familiars tumbling around her." + STYLE
     ),
     "offline": (
-        CHARACTER
-        + " Cinematic anime illustration for a 'be right back' screen, 16:9. Full figure, centred, relaxed "
-        "confident pose, small smile, looking at the viewer, three tiny white ghost familiars floating around "
-        "her. Background: a tall arched window with a rainy neon night city, warm candle glow on the floor, "
-        "floating astral runes and dust. Keep the upper left area dark and uncluttered for a headline. "
-        "Painterly anime illustration, ice-blue and lavender rim light, gold accents. No text, no letters, no "
-        "watermark."
+        "Cinematic 16:9 VTuber offline screen illustration. " + CHARACTER
+        + " She sits on a windowsill high above a rain-soaked neon city at night, knees drawn up, chin resting on "
+        "one hand, looking at the viewer with a small knowing smile, ghost familiars floating around her, magic "
+        "runes glowing in the air, wet reflections and city bokeh below." + STYLE
     ),
     "avatar": (
-        CHARACTER
-        + " Square profile avatar illustration, tight head-and-shoulders portrait. Close-up of her face and the "
-        "brim of her hat, looking straight at the viewer with a cheeky confident smirk, one eyebrow slightly "
-        "raised, gold glasses catching the light. Background: deep navy night sky with a soft glowing rune "
-        "circle and star dust. Centred composition, readable when scaled down to 32 pixels. Painterly anime "
-        "illustration. No text, no letters, no watermark."
+        "Square profile avatar illustration. " + CHARACTER
+        + " Tight close-up of her face and the brim of her hat, chin slightly up, cheeky confident smirk, one "
+        "eyebrow raised, gold glasses catching the light, a small ghost peeking over her shoulder. Background: "
+        "saturated navy with a glowing rune ring, halftone dots and sticker sparkles. Readable at 32 pixels." + STYLE
     ),
 }
 

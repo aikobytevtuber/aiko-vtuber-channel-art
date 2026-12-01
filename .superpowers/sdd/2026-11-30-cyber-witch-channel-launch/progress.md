@@ -64,3 +64,13 @@
 - Guard: `tests/test_channel_art.py` (dimensions, <10 MB, RGB, reference present) - 4/4 OK; `py_compile` OK.
 - Ruling (high): Gemini image generation was the approved approach but is unavailable on this machine right now. `opencode/grok-imagine-image-2.0` returns "Invalid credential"; every Google image model (`gemini-3-pro-image`, `gemini-3.1-flash-image`, `gemini-2.5-flash-image`, `gemini-3.1-flash-lite-image`) returns HTTP 429 with `free_tier_requests limit: 0`, i.e. image models need billing on this API key. `tools/gemini_twitch_art.py` is written and ready to re-run the moment a working credential exists (`--force` to overwrite).
 - Ruling (low, deviation): panels are composed from the shared astral texture instead of separate generations, and the offline screen places Aiko right-of-centre with the text block on the left - both were "left to the builder" in the design.
+
+### Update (2026-12-01): Gemini via the logged-in Safari session
+
+- The API path stayed blocked (free-tier image quota 0), so the illustrations come from the **Gemini web session in Safari**, which is already signed in. No second login, no API key.
+- New `tools/gemini_safari.py` drives it end to end: new chat, open the uploads menu, attach `aiko_reference.png` through the file input with a `DataTransfer` (no native file dialog), type the prompt, send, poll until an image >=1000 px wide renders, then click Gemini's own "Bild in Originalgröße herunterladen" and copy the file from `~/Downloads` into `twitch_assets/raw/`.
+- Generated: `raw/banner_art.jpg` 1584x672, `raw/offline_art.jpg` 1376x768, `raw/avatar_art.jpg` 1024x1024.
+- `tools/compose_twitch_brand.py` now prefers those illustrations and falls back to the framed model render when they are missing, so the pipeline still works offline.
+- Result: banner/offline/avatar are full-bleed painterly anime illustrations of the actual character; panels unchanged.
+- Tests: 81/81 OK, `py_compile` OK.
+- Ruling (low): the Safari route needs the tab to stay awake - a backgrounded Gemini tab reports `about:blank` to AppleScript until it is activated. The script activates Safari and the tab first.

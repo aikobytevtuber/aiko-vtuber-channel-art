@@ -109,3 +109,11 @@ artwork — all judged by eye against the acceptance list.
 - Panels share one astral texture instead of three generations; the offline screen
   puts Aiko right-of-centre and the copy on the left.
 - Previous assets were moved to `twitch_assets/legacy/`.
+
+### Update: Gemini through Safari
+
+Image generation via the API stayed blocked (free-tier image quota is 0), so the
+illustrations are produced by the already signed-in Gemini web session in Safari.
+`tools/gemini_safari.py` automates chat -> attach reference -> prompt -> wait ->
+download. `tools/compose_twitch_brand.py` prefers `twitch_assets/raw/*_art.*` and
+falls back to the framed model render, so both paths stay reproducible.

@@ -151,3 +151,12 @@ layout was replaced with a flat poster aesthetic:
   was dropped; `poster_c_art.jpg` remains as a documented alternate.
 - All 6 deliverables rebuilt in the new flat poster style, verified at real display size with 81/81 tests.
 - Design doc and ledger updated.
+
+### Revert (2026-12-01): back to glossy model-render style
+
+The user requested the old glossy look back after comparing the flat poster style against the reference VTuber channels. The previous layout (scrim + AIKOBYTE wordmark + violet/ICE rune rings + Halftone) is back as the default.
+
+- `tools/compose_twitch_brand.py` restored from commit `a594d69` – the original glossy compositor.
+- All six assets regenerated in the framed style. Banner/Offline show the model render inside a rounded frame with ICE/LAVENDER/GOLD borders and the AIKOBYTE wordmark. Avatar is a tight head-and-shoulders crop with vignette.
+- `tools/gemini_safari.py` stays in the repo as an alternate generator path (Gemini web session in Safari), but is not the default build.
+- `tools/compose_poster_brand.py` is preserved on disk but not imported; it can be brought back if the poster style is desired later.

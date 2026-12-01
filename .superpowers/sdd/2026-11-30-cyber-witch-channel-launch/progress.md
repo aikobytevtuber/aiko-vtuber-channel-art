@@ -120,3 +120,13 @@ Style decision: the user explicitly asked for the style of todoyori/noaimflame/i
 - All 6 assets rebuilt in flat poster style: `channel_banner.png` (772 KB), `offline_screen.png` (2275 KB), `profile_avatar.png` (808 KB), `panel_about.png` (14 KB), `panel_commands.png` (13 KB), `panel_rules.png` (14 KB).
 - Tests: 81/81 OK, `py_compile` OK.
 - Ruling (low): the old `compose_twitch_brand.py` stays in the repo as the "glossy" fallback; a user can switch back by removing `raw/*_art.jpg` and running it once. The new `compose_poster_brand.py` is the default.
+
+### Update (2026-12-01): reverted to glossy model-render style
+
+Reverted to the old `tools/compose_twitch_brand.py` pipeline (model render + scrim + wordmark + rune rings + Halftone). The Gemini web session images (`tools/gemini_safari.py`) are kept in `twitch_assets/raw/` as an alternate path, but the default build uses the model render.
+
+- `tools/compose_twitch_brand.py` restored from `a594d69` – the original glossy compositor with `_scene`, `_grade`, `_framed`, `_vignette`, `banner`, `offline`, `avatar`, `panels`.
+- All 6 assets rebuilt in the glossy framed style: `channel_banner.png` (302 KB), `offline_screen.png` (772 KB), `profile_avatar.png` (444 KB), `panel_about.png` (5 KB), `panel_commands.png` (4 KB), `panel_rules.png` (5 KB).
+- `tools/gemini_safari.py` remains in the repo as an alternate generator; the `POSTER` and `CANDIDATES` blocks are documented but not used by the default build.
+- Tests: 81/81 OK, `py_compile` OK.
+- The old `compose_poster_brand.py` is still on disk but not imported by anything; it can be revived if the poster style is wanted again.

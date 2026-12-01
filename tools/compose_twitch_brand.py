@@ -26,6 +26,7 @@ from generate_twitch_assets import (
     _font,
     _fit_font,
     _gradient,
+    _panel,
     _radial_glow,
     _rune_ring,
     _starfield,
@@ -164,35 +165,11 @@ def _tracked(draw: ImageDraw.ImageDraw, xy: tuple[int, int], text: str, font, fi
     return x - xy[0] - tracking
 
 
-def _cover(image: Image.Image, size: tuple[int, int], focus: tuple[float, float] = (0.5, 0.5)) -> Image.Image:
-    """Scale and crop an illustration to exactly fill ``size``."""
-    width, height = size
-    target = width / height
-    art_w, art_h = image.size
-    if art_w / art_h > target:
-        crop_h = art_h
-        crop_w = int(art_h * target)
-    else:
-        crop_w = art_w
-        crop_h = int(art_w / target)
-    left = int((art_w - crop_w) * focus[0])
-    top = int((art_h - crop_h) * focus[1])
-    return image.crop((left, top, left + crop_w, top + crop_h)).resize(size, Image.Resampling.LANCZOS)
-
-
-def _sharpen(image: Image.Image) -> Image.Image:
-    return image.filter(ImageFilter.UnsharpMask(radius=2, percent=55, threshold=3))
-
-
 def banner(art: Image.Image) -> Image.Image:
     image = _scene(BANNER, seed=7, density=1.0)
     _framed(image, art, (782, 24, 1142, 452), focus=(0.5, 0.27), radius=26, vignette=105)
     _scrim(image, (0, 0, 790, 480), (6, 9, 24), 200, horizontal=True)
 
-    return _banner_copy(image)
-
-
-def _banner_copy(image: Image.Image) -> Image.Image:
     draw = ImageDraw.Draw(image)
     left = 74
     wordmark = "AIKOBYTE"
@@ -225,30 +202,16 @@ def _banner_copy(image: Image.Image) -> Image.Image:
     return image.convert("RGB")
 
 
-def banner_illustration(illustration: Image.Image) -> Image.Image:
-    """Full-bleed key-visual banner: no scrim, no frame, no type.
-
-    The reference channels (todoyori, inksie) run pure illustration banners and
-    let Twitch render the channel name underneath, so the art stays untouched.
-    """
-    image = _cover(illustration.convert("RGB"), BANNER, focus=(0.5, 0.34))
-    return _sharpen(image)
-
-
 def offline(art: Image.Image) -> Image.Image:
     image = _scene(OFFLINE, seed=1337, density=2.2)
     _framed(image, art, (1206, 48, 1666, 1034), focus=(0.5, 0.46), radius=34, vignette=120)
     _scrim(image, (0, 0, 900, 1080), (6, 9, 24), 215, horizontal=True)
-    return _offline_copy(image)
 
-
-def _offline_copy(image: Image.Image, rings: bool = True) -> Image.Image:
     draw = ImageDraw.Draw(image)
     left = 110
     _rune_ring(draw, left + 150, 250, 120, ICE, 60)
-    if rings:
-        _rune_ring(draw, 760, 840, 320, LAVENDER, 14)
-        _rune_ring(draw, 760, 840, 286, ICE, 9)
+    _rune_ring(draw, 760, 840, 320, LAVENDER, 14)
+    _rune_ring(draw, 760, 840, 286, ICE, 9)
 
     head_font = _font(150, bold=True)
     _tracked(draw, (left, 190), "BRB", head_font, WHITE + (255,), 6)
@@ -269,12 +232,6 @@ def _offline_copy(image: Image.Image, rings: bool = True) -> Image.Image:
 
     draw.rounded_rectangle((14, 14, 1905, 1065), radius=10, outline=ICE + (140,), width=3)
     return image.convert("RGB")
-
-
-def offline_illustration(illustration: Image.Image) -> Image.Image:
-    """Full-bleed offline screen: the illustration already carries the scene."""
-    image = _cover(illustration.convert("RGB"), OFFLINE, focus=(0.5, 0.5))
-    return _sharpen(image)
 
 
 def avatar(art: Image.Image) -> Image.Image:
@@ -307,80 +264,11 @@ def avatar(art: Image.Image) -> Image.Image:
     return image.convert("RGB")
 
 
-def avatar_illustration(illustration: Image.Image) -> Image.Image:
-    """Square avatar from the illustration; the art already has its rune ring."""
-    image = _cover(illustration.convert("RGB"), AVATAR, focus=(0.5, 0.44))
-    return _sharpen(image)
-
-
-def _halftone(size: tuple[int, int], spacing: int = 7) -> Image.Image:
-    """Transparent overlay of halftone dots in the channel palette."""
-    width, height = size
-    layer = Image.new("RGBA", size, (0, 0, 0, 0))
-    draw = ImageDraw.Draw(layer)
-    for y in range(0, height, spacing):
-        for x in range(0, width, spacing):
-            offset = (spacing // 2) if (y // spacing) % 2 else 0
-            draw.ellipse((x + offset, y, x + offset + 2, y + 2), fill=(255, 255, 255, 26))
-    return layer
-
-
-def _glow_text(draw: ImageDraw.ImageDraw, xy, text, font, colour, glow, spacing=0) -> None:
-    """Letter-spaced text with a soft coloured halo behind it."""
-    for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1), (1, 2)):
-        x = xy[0]
-        for char in text:
-            draw.text((x + dx, xy[1] + dy), char, font=font, fill=glow)
-            x += draw.textlength(char, font=font) + spacing
-    x = xy[0]
-    for char in text:
-        draw.text((x, xy[1]), char, font=font, fill=colour)
-        x += draw.textlength(char, font=font) + spacing
-
-
-def _sparkle(draw: ImageDraw.ImageDraw, cx: int, cy: int, r: int, colour) -> None:
-    """Four-point star sparkle, the recurring motif of the key visual."""
-    draw.polygon(
-        [(cx, cy - r), (cx + r * 0.28, cy - r * 0.28), (cx + r, cy),
-         (cx + r * 0.28, cy + r * 0.28), (cx, cy + r),
-         (cx - r * 0.28, cy + r * 0.28), (cx - r, cy),
-         (cx - r * 0.28, cy - r * 0.28)],
-        fill=colour,
-    )
-
-
-def _panel_vivid(title: str, subtitle: str, accent) -> Image.Image:
-    """Bold illustrated panel matching the key-visual style."""
-    size = (320, 100)
-    image = _gradient(size, (24, 16, 62), (10, 22, 66)).convert("RGBA")
-    image.alpha_composite(_radial_glow(size, (300, 6), 150, accent, 120))
-    image.alpha_composite(_halftone(size))
-
-    draw = ImageDraw.Draw(image)
-    draw.rounded_rectangle((1, 1, 318, 98), radius=16, outline=accent + (255,), width=2)
-    draw.rounded_rectangle((4, 4, 315, 95), radius=13, outline=(255, 255, 255, 40), width=1)
-
-    # accent bar + sparkle badge on the left
-    draw.rounded_rectangle((14, 20, 20, 80), radius=3, fill=accent + (255,))
-    _sparkle(draw, 46, 42, 13, accent + (255,))
-    _sparkle(draw, 46, 66, 6, (255, 255, 255, 200))
-
-    title_font = _fit_font(title, 214, 24, bold=True)
-    _glow_text(draw, (74, 22), title, title_font, (255, 255, 255, 255), accent + (110,), spacing=1)
-    draw.line((74, 54, 296, 54), fill=accent + (150,), width=1)
-    sub_font = _fit_font(subtitle, 214, 14)
-    draw.text((74, 62), subtitle, font=sub_font, fill=(240, 245, 255, 220))
-    return image.convert("RGB")
-
-
-MAGENTA = (236, 92, 200)
-
-
 def panels() -> dict[str, Image.Image]:
     return {
-        "panel_about.png": _panel_vivid("ABOUT AIKO", "Rogue cyber-witch // matcha-powered chaos", LAVENDER),
-        "panel_commands.png": _panel_vivid("CHAT COMMANDS", "!hat  !glasses  !ghosts  !lore", MAGENTA),
-        "panel_rules.png": _panel_vivid("SPELLBOOK RULES", "Be kind. No spam. No cursed rizz.", ICE),
+        "panel_about.png": _panel("ABOUT AIKO", "Rogue cyber-witch // matcha-powered chaos", LAVENDER),
+        "panel_commands.png": _panel("CHAT COMMANDS", "!hat  !glasses  !ghosts  !lore", LAVENDER),
+        "panel_rules.png": _panel("SPELLBOOK RULES", "Be kind. No spam. No cursed rizz.", ICE),
     }
 
 
@@ -392,22 +280,12 @@ def _save(image: Image.Image, path: Path) -> Path:
     return path
 
 
-def _raw_art(name: str) -> Image.Image | None:
-    """Prefer the Gemini illustration when it has been generated."""
-    for suffix in (".png", ".jpg", ".jpeg", ".webp"):
-        candidate = ASSETS / "raw" / f"{name}_art{suffix}"
-        if candidate.exists():
-            return Image.open(candidate)
-    return None
-
-
 def build(out_dir: Path = ASSETS, source: Path = SOURCE) -> dict[str, Path]:
     art = Image.open(source)
-    banner_raw, offline_raw, avatar_raw = _raw_art("banner"), _raw_art("offline"), _raw_art("avatar")
     images = {
-        "channel_banner.png": banner_illustration(banner_raw) if banner_raw else banner(art),
-        "offline_screen.png": offline_illustration(offline_raw) if offline_raw else offline(art),
-        "profile_avatar.png": avatar_illustration(avatar_raw) if avatar_raw else avatar(art),
+        "channel_banner.png": banner(art),
+        "offline_screen.png": offline(art),
+        "profile_avatar.png": avatar(art),
         **panels(),
     }
     expected = {
